@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * anywhere calls {@code Logger.log(caption, data)}; every attached
  * {@link LogSystem} sink receives the event with a timestamp. Behavior
  * trees, state machines, and commands log their lifecycle events here
- * (captions in {@link Captions} and its fsm/cmdlib siblings), and with
+ * (captions in {@link Captions} and its fsm/cmd1 siblings), and with
  * nothing attached logging is a no-op, so hot paths can log freely.
  *
  * <p><b>2. Sinks</b> — a {@code LogSystem} is just a lambda

@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.ftcutils;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.rmsftc.cmdlib.cmd.Commands;
+import com.rmsftc.cmd1.cmd.Commands;
 import com.rmsftc.ftc.ArchitectureDaemon;
 import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.utils.ftc.DaemonManager;

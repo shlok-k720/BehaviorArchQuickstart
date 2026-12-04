@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.commands;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.rmsftc.cmdlib.cmd.Commands;
+import com.rmsftc.cmd1.cmd.Commands;
 import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 import com.rmsftc.ftc.CommandsBuilder;

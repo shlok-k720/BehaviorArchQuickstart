@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.commands;
 
-import com.rmsftc.cmdlib.EndCondition;
-import com.rmsftc.cmdlib.Status;
-import com.rmsftc.cmdlib.cmd.Command;
+import com.rmsftc.cmd1.EndCondition;
+import com.rmsftc.cmd1.Status;
+import com.rmsftc.cmd1.cmd.Command;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
 

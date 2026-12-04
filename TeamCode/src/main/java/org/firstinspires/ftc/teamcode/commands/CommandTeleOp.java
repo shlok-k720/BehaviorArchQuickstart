@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.commands;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.rmsftc.cmdlib.cmd.Commands;
-import com.rmsftc.cmdlib.trigger.Trigger;
+import com.rmsftc.cmd1.cmd.Commands;
+import com.rmsftc.cmd1.trigger.Trigger;
 import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 import com.rmsftc.utils.Clock;

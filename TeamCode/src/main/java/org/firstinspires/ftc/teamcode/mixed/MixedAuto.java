@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.mixed;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.rmsftc.bttree.NodeStatus;
-import com.rmsftc.cmdlib.cmd.Commands;
+import com.rmsftc.cmd1.cmd.Commands;
 import com.rmsftc.ftc.ArchitectureConverter;
 import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
