@@ -162,7 +162,7 @@ freely — write each OpMode in whichever language you prefer.
 ## Using BehaviorArchitectures in your own project
 
 Add the JitPack repository and the `ftc` artifact (it brings in the
-`behaviorTrees`, `cmdlib`, and `fsm` modules, plus
+`behaviorTrees`, `cmd1`, and `fsm` modules, plus
 [FTCUtils](https://github.com/shlok-k720/FTCUtils)):
 
 ```groovy
