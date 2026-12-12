@@ -104,10 +104,11 @@ ways.
 
 ### `org.firstinspires.ftc.teamcode.dsl` — auto scripts (new in v1.0.0)
 
-Includes `ScriptFileAuto`, which runs a `.auto` file from the Robot
-Controller. A sample script is in `auto-scripts/auto.auto` — copy it to
-`/sdcard/FIRST/auto.auto`, or edit it in the browser editor on the docs
-site.
+Includes `ScriptFileAuto`, which runs the `.auto` script bundled in
+`TeamCode/src/main/assets/auto.auto` — it ships inside the APK, no
+copying by hand. A `/sdcard/FIRST/auto.auto` file on the Robot Controller
+overrides it for pit edits. Edit scripts in the browser editor on the
+docs site.
 
 - **`DslAuto`** — the auto as a readable script: timeout/parallel blocks,
   steps top to bottom. Kotlin version in `kotlin/dsl`.

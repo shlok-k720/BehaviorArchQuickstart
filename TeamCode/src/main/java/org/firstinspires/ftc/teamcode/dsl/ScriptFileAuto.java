@@ -11,16 +11,26 @@ import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 
 /**
- * Auto from a .auto file (v1.0.1): edit the file in the pit, no recompile.
- * The script is checked first; problems show on telemetry instead of
- * crashing. Syntax is configurable — this example uses // comments.
+ * Auto from a .auto script file.
  *
- * <p>Put auto.auto in the Robot Controller's FIRST folder:
- * /sdcard/FIRST/auto.auto
+ * <p>The script ships inside the app: put it in
+ * {@code TeamCode/src/main/assets/auto.auto} and it is bundled into the
+ * APK automatically — no copying to the Robot Controller by hand.
+ *
+ * <p>Pit override: if {@code /sdcard/FIRST/auto.auto} exists on the Robot
+ * Controller, that file wins, so you can edit the auto between matches
+ * without rebuilding. Delete it to go back to the bundled script.
+ *
+ * <p>The script is checked first; problems show on telemetry instead of
+ * crashing.
  */
 @Autonomous(name = "DSL: Script File", group = "BehaviorArchitectures")
 public class ScriptFileAuto extends ArchitecturalOpMode {
@@ -48,19 +58,37 @@ public class ScriptFileAuto extends ArchitecturalOpMode {
                         Streams.runOnce(() -> robot.closeClaw())));
 
         ScriptSyntax syntax = ScriptSyntax.builder().comment("//").build();
-        File file = new File("/sdcard/FIRST/auto.auto");
 
         try {
-            String text = new String(java.nio.file.Files.readAllBytes(file.toPath()),
-                    java.nio.charset.StandardCharsets.UTF_8);
+            String text = loadScript();
             List<String> problems = TextScript.check(verbs, syntax, text);
             if (!problems.isEmpty()) {
                 telemetry.addData("script problems", problems);
                 return;
             }
-            manager.scheduleStream(TextScript.parseFile(verbs, syntax, file));
+            manager.scheduleStream(TextScript.parse(verbs, syntax, text));
         } catch (Exception e) {
-            telemetry.addData("script", "could not read " + file + ": " + e.getMessage());
+            telemetry.addData("script", "could not load: " + e.getMessage());
+        }
+    }
+
+    /** Pit override file first, bundled asset second. */
+    private String loadScript() throws Exception {
+        File override = new File("/sdcard/FIRST/auto.auto");
+        if (override.exists()) {
+            telemetry.addData("script", "pit override " + override);
+            return new String(Files.readAllBytes(override.toPath()),
+                    StandardCharsets.UTF_8);
+        }
+        telemetry.addData("script", "bundled assets/auto.auto");
+        try (InputStream in = hardwareMap.appContext.getAssets().open("auto.auto")) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                out.write(buffer, 0, read);
+            }
+            return out.toString(StandardCharsets.UTF_8.name());
         }
     }
 
