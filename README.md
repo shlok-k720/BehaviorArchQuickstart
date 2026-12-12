@@ -102,6 +102,11 @@ ways.
   intake and scoring, each claiming its subsystem.
 - **`StreamAuto`** — sequence/parallel/timeout stream operators.
 
+### `org.firstinspires.ftc.teamcode.dsl` — auto scripts (new in v1.0.0)
+
+- **`DslAuto`** — the auto as a readable script: timeout/parallel blocks,
+  steps top to bottom. Kotlin version in `kotlin/dsl`.
+
 ### `org.firstinspires.ftc.teamcode.dataflow` — dataflow (new in v1.0.0)
 
 - **`DataflowTeleOp`** — stick values smoothed, shaped, and deadbanded
