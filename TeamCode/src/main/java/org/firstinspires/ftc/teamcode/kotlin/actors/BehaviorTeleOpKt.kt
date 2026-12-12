@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.kotlin.actors
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.rmsftc.actors.behavior.becomeStacked
-import com.rmsftc.actors.behavior.on
+import com.rmsftc.actors.behavior.onMessage
 import com.rmsftc.actors.behavior.otherwise
 import com.rmsftc.actors.core.ActorRef
 import com.rmsftc.actors.behavior.actor
@@ -28,10 +28,10 @@ class BehaviorTeleOpKt : ArchitecturalOpMode() {
 
     override fun build(manager: ArchitectureManager) {
         intake = actor("intake") {
-            on<IntakeMsg.Start> {
+            onMessage<IntakeMsg.Start> {
                 robot.setIntakePower(1.0)
                 becomeStacked {
-                    on<IntakeMsg.Stop> {
+                    onMessage<IntakeMsg.Stop> {
                         robot.setIntakePower(0.0)
                         unbecome()
                     }
