@@ -36,7 +36,7 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
    }
 
    dependencies {
-       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.0'
+       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.1'
    }
    ```
 
@@ -209,7 +209,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.0'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.1'
 }
 ```
 
@@ -221,7 +221,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.0")
+    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.1")
 }
 ```
 
