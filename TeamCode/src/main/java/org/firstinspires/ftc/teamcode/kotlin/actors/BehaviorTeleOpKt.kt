@@ -28,10 +28,10 @@ class BehaviorTeleOpKt : ArchitecturalOpMode() {
 
     override fun build(manager: ArchitectureManager) {
         intake = actor<IntakeMsg>("intake") {
-            onMessage<IntakeMsg.Start> {
+            onMessage<IntakeMsg, IntakeMsg.Start> {
                 robot.setIntakePower(1.0)
                 becomeStacked {
-                    onMessage<IntakeMsg.Stop> {
+                    onMessage<IntakeMsg, IntakeMsg.Stop> {
                         robot.setIntakePower(0.0)
                         unbecome()
                     }
