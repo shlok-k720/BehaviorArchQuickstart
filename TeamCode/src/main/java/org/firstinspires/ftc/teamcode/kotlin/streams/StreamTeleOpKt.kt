@@ -28,12 +28,11 @@ class StreamTeleOpKt : ArchitecturalOpMode() {
     }
 
     override fun build(manager: ArchitectureManager) {
-        val driveStream = Streams.run(Runnable {
+        val driveStream = Streams.run({
             robot.drive(-gamepad1.left_stick_y.toDouble(),
                 gamepad1.left_stick_x.toDouble(), gamepad1.right_stick_x.toDouble())
         }).requiring(drive)
         drive.setDefaultStream(driveStream)
-        manager.scheduleStream(driveStream)
 
         Trigger { gamepad1.a }.whileTrue(
             Streams.startEnd({ robot.setIntakePower(1.0) }, { robot.setIntakePower(0.0) })
@@ -41,9 +40,9 @@ class StreamTeleOpKt : ArchitecturalOpMode() {
 
         Trigger { gamepad1.b }.onTrue(
             Streams.sequence(
-                Streams.runOnce(Runnable { robot.openClaw() }),
+                Streams.runOnce({ robot.openClaw() }),
                 Streams.waitMs(500),
-                Streams.runOnce(Runnable { robot.closeClaw() })).requiring(claw))
+                Streams.runOnce({ robot.closeClaw() })).requiring(claw))
     }
 
     override fun onLoop() {

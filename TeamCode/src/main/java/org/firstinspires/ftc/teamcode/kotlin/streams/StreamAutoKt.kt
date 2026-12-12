@@ -20,15 +20,15 @@ class StreamAutoKt : ArchitecturalOpMode() {
     override fun build(manager: ArchitectureManager) {
         manager.scheduleStream(Streams.sequence(
             Streams.parallel(
-                Streams.run(Runnable { robot.drive(0.5, 0.0, 0.0) }),
+                Streams.run({ robot.drive(0.5, 0.0, 0.0) }),
                 Streams.startEnd({ robot.setIntakePower(1.0) }, { robot.setIntakePower(0.0) }))
                 .withTimeout(2000),
-            Streams.runOnce(Runnable { robot.stopDrive() }),
-            Streams.runOnce(Runnable { robot.openClaw() }),
+            Streams.runOnce({ robot.stopDrive() }),
+            Streams.runOnce({ robot.openClaw() }),
             Streams.waitMs(500),
-            Streams.runOnce(Runnable { robot.closeClaw() }),
-            Streams.run(Runnable { robot.drive(-0.5, 0.0, 0.0) }).withTimeout(1000),
-            Streams.runOnce(Runnable { robot.stopAll() })))
+            Streams.runOnce({ robot.closeClaw() }),
+            Streams.run({ robot.drive(-0.5, 0.0, 0.0) }).withTimeout(1000),
+            Streams.runOnce({ robot.stopAll() })))
     }
 
     override fun onStop() {

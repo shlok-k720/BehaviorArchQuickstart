@@ -25,7 +25,7 @@ class DslAutoKt : ArchitecturalOpMode() {
         manager.scheduleStream(autoScript {
             timeout(2000) {
                 parallel {
-                    step(Streams.run(Runnable { robot.drive(0.5, 0.0, 0.0) }))
+                    step(Streams.run({ robot.drive(0.5, 0.0, 0.0) }))
                     step(Streams.startEnd({ robot.setIntakePower(1.0) }, { robot.setIntakePower(0.0) }))
                 }
             }
@@ -33,7 +33,7 @@ class DslAutoKt : ArchitecturalOpMode() {
             runOnce { robot.openClaw() }
             waitMs(500)
             runOnce { robot.closeClaw() }
-            step(Streams.run(Runnable { robot.drive(-0.5, 0.0, 0.0) }).withTimeout(1000))
+            step(Streams.run({ robot.drive(-0.5, 0.0, 0.0) }).withTimeout(1000))
             runOnce { robot.stopAll() }
         })
     }

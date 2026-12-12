@@ -34,12 +34,11 @@ public class StreamTeleOp extends ArchitecturalOpMode {
 
     @Override
     protected void build(ArchitectureManager manager) {
-        // Default drive stream: runs every loop until interrupted.
+        // Default drive stream: starts on its own, runs until interrupted.
         Stream<Boolean> driveStream = Streams.run(() -> robot.drive(
                 -gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x))
                 .requiring(drive);
         drive.setDefaultStream(driveStream);
-        manager.scheduleStream(driveStream);
 
         // A held: intake on; released: intake off.
         new Trigger(() -> gamepad1.a)
