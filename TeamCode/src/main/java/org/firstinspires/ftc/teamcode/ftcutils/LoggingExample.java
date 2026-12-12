@@ -6,6 +6,7 @@ import com.rmsftc.bttree.Captions;
 import com.rmsftc.bttree.NodeStatus;
 import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.Trees;
+import com.rmsftc.utils.logger.LogLevel;
 import com.rmsftc.utils.logger.LogSystem;
 import com.rmsftc.utils.logger.Logger;
 import com.rmsftc.utils.telemetry.MultipleLogger;
@@ -43,6 +44,13 @@ import java.util.concurrent.atomic.AtomicInteger;
  * lines you can read back, {@link MultipleLogger} fans out to several.
  * {@link Strings} has small formatting helpers.
  *
+ * <p><b>Levels (v0.1.4)</b> — every message has a level: DEBUG, INFO
+ * (plain {@code Logger.log}), WARN, ERROR. {@code setMinimumLevel}
+ * drops everything below it; lazy messages
+ * ({@code Logger.log(level, caption, () -> ...)}) are only built when
+ * someone will receive them. {@code manager.wireLogging()} routes the
+ * cmd2/dataflow/actors/goap module logs into this same bus.
+ *
  * <p><b>4. HTML</b> — {@link Html} builds markup ({@code bold},
  * {@code list}, ...); {@code AdvancedLogger} sinks render it:
  * {@link TelemetryLogger} writes to FTC telemetry (FTC Dashboard renders
@@ -76,6 +84,17 @@ public class LoggingExample extends LinearOpMode {
         // Your own events use the same bus; reuse library captions or your own.
         Logger.log(Captions.NODE_STARTED, "LoggingExample initialized");
         Logger.log("MyRobot", "custom caption, custom data");
+
+        // Levels: debug freely while testing, then raise the floor.
+        Logger.debug("MyRobot", "loop tick detail");
+        Logger.warn("MyRobot", "speed dropping");
+        Logger.error("MyRobot", "motor not responding");
+        Logger.log(LogLevel.DEBUG, "MyRobot",
+                () -> "expensive state dump: " + eventCount.get());
+        // Logger.setMinimumLevel(LogLevel.WARN); // uncomment for matches
+
+        // Route cmd2/dataflow/actors/goap logs into this bus too.
+        manager.wireLogging();
 
         // --- 3: telemetry-module loggers ---
         StringLogger collected = new StringLogger();
