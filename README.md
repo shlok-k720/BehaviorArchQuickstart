@@ -106,8 +106,7 @@ ways.
 
 Includes `ScriptFileAuto`, which runs the `.auto` script bundled in
 `TeamCode/src/main/assets/auto.auto` — it ships inside the APK, no
-copying by hand. A `/sdcard/FIRST/auto.auto` file on the Robot Controller
-overrides it for pit edits. Edit scripts in the browser editor on the
+copying by hand. Edit scripts in the browser editor on the
 docs site.
 
 - **`DslAuto`** — the auto as a readable script: timeout/parallel blocks,

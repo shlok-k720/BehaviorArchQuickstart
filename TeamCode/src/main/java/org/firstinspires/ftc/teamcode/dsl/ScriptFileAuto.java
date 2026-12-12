@@ -12,10 +12,8 @@ import com.rmsftc.ftc.ArchitecturalOpMode;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.List;
 
 /**
@@ -24,10 +22,6 @@ import java.util.List;
  * <p>The script ships inside the app: put it in
  * {@code TeamCode/src/main/assets/auto.auto} and it is bundled into the
  * APK automatically — no copying to the Robot Controller by hand.
- *
- * <p>Pit override: if {@code /sdcard/FIRST/auto.auto} exists on the Robot
- * Controller, that file wins, so you can edit the auto between matches
- * without rebuilding. Delete it to go back to the bundled script.
  *
  * <p>The script is checked first; problems show on telemetry instead of
  * crashing.
@@ -72,15 +66,7 @@ public class ScriptFileAuto extends ArchitecturalOpMode {
         }
     }
 
-    /** Pit override file first, bundled asset second. */
     private String loadScript() throws Exception {
-        File override = new File("/sdcard/FIRST/auto.auto");
-        if (override.exists()) {
-            telemetry.addData("script", "pit override " + override);
-            return new String(Files.readAllBytes(override.toPath()),
-                    StandardCharsets.UTF_8);
-        }
-        telemetry.addData("script", "bundled assets/auto.auto");
         try (InputStream in = hardwareMap.appContext.getAssets().open("auto.auto")) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[4096];
