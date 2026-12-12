@@ -116,6 +116,12 @@ ways.
 - **`GoapAuto`** — actions with needs/effects/costs; the planner finds
   collect → score on its own and replans if the world changes.
 
+### `org.firstinspires.ftc.teamcode.kotlin` — Kotlin versions
+
+Every example above also exists in Kotlin under `kotlin/` (`kotlin/streams`,
+`kotlin/dataflow`, `kotlin/actors`, `kotlin/goap`, plus the older trees,
+commands, fsm, and mixed examples), named with a `Kt` suffix.
+
 ### `org.firstinspires.ftc.teamcode.mixed` — all together
 
 - **`MixedAuto`** — one state machine whose states are a plain case, a
