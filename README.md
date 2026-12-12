@@ -36,7 +36,7 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
    }
 
    dependencies {
-       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.1'
+       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.2'
    }
    ```
 
@@ -103,6 +103,11 @@ ways.
 - **`StreamAuto`** — sequence/parallel/timeout stream operators.
 
 ### `org.firstinspires.ftc.teamcode.dsl` — auto scripts (new in v1.0.0)
+
+Includes `ScriptFileAuto`, which runs a `.auto` file from the Robot
+Controller. A sample script is in `auto-scripts/auto.auto` — copy it to
+`/sdcard/FIRST/auto.auto`, or edit it in the browser editor on the docs
+site.
 
 - **`DslAuto`** — the auto as a readable script: timeout/parallel blocks,
   steps top to bottom. Kotlin version in `kotlin/dsl`.
@@ -209,7 +214,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.1'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.2'
 }
 ```
 
@@ -221,7 +226,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.1")
+    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.2")
 }
 ```
 

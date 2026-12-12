@@ -1,14 +1,16 @@
 package org.firstinspires.ftc.teamcode.kotlin.actors
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import com.rmsftc.actors.behavior.Behavior
 import com.rmsftc.actors.behavior.actor
+import com.rmsftc.actors.behavior.becomeStacked
+import com.rmsftc.actors.behavior.onMessage
+import com.rmsftc.actors.behavior.otherwise
 import com.rmsftc.actors.core.ActorRef
 import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.robot.Robot
 
-/** Actors the short way in Kotlin (v1.0.1): handler table + state switch. */
+/** Actors the short way in Kotlin (v1.0.2): handler table + state switch. */
 @TeleOp(name = "Kotlin Actors: Behavior", group = "BehaviorArchitectures")
 class BehaviorTeleOpKt : ArchitecturalOpMode() {
 
@@ -26,18 +28,17 @@ class BehaviorTeleOpKt : ArchitecturalOpMode() {
 
     override fun build(manager: ArchitectureManager) {
         intake = actor<IntakeMsg>("intake") {
-            on(IntakeMsg.Start::class.java) { ctx, _ ->
+            onMessage<IntakeMsg, IntakeMsg.Start> {
                 robot.setIntakePower(1.0)
-                ctx.becomeStacked(
-                    Behavior.create<IntakeMsg>()
-                        .on(IntakeMsg.Stop::class.java) { c, _ ->
-                            robot.setIntakePower(0.0)
-                            c.unbecome()
-                        }
-                        .otherwise { c, msg -> c.stash(msg) }
-                )
+                becomeStacked {
+                    onMessage<IntakeMsg, IntakeMsg.Stop> {
+                        robot.setIntakePower(0.0)
+                        unbecome()
+                    }
+                    otherwise { stash(it) }
+                }
             }
-            otherwise { _, _ -> /* already off */ }
+            otherwise { /* already off */ }
         }
     }
 
