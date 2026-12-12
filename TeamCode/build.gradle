@@ -41,7 +41,7 @@ dependencies {
     // BehaviorArchitectures: behavior trees, commands, and state machines
     // for FTC, plus the FTC integration module (ArchitecturalOpMode).
     // The ftc artifact brings in behaviorTrees, cmd1, fsm, and FTCUtils.
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v0.2.2'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.0'
 
     // Pedro Pathing: FTCUtils' geometry classes (Pose, Vector, DriveVector)
     // extend Pedro types, so projects using them need Pedro on the classpath.
