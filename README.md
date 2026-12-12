@@ -96,7 +96,27 @@ ways.
 - **`DriveCase`** and **`IntakeCase`** — writing your own cases by
   subclassing `Case`, timing with FTCUtils' `Clock.Helper` (see `TimingExample`).
 
-### `org.firstinspires.ftc.teamcode.mixed` — all three together
+### `org.firstinspires.ftc.teamcode.streams` — streams (new in v1.0.0)
+
+- **`StreamTeleOp`** — default drive stream plus button triggers for
+  intake and scoring, each claiming its subsystem.
+- **`StreamAuto`** — sequence/parallel/timeout stream operators.
+
+### `org.firstinspires.ftc.teamcode.dataflow` — dataflow (new in v1.0.0)
+
+- **`DataflowTeleOp`** — stick values smoothed, shaped, and deadbanded
+  as a node graph read every loop.
+
+### `org.firstinspires.ftc.teamcode.actors` — actors (new in v1.0.0)
+
+- **`ActorTeleOp`** — the intake is an actor; buttons send it messages.
+
+### `org.firstinspires.ftc.teamcode.goap` — GOAP (new in v1.0.0)
+
+- **`GoapAuto`** — actions with needs/effects/costs; the planner finds
+  collect → score on its own and replans if the world changes.
+
+### `org.firstinspires.ftc.teamcode.mixed` — all together
 
 - **`MixedAuto`** — one state machine whose states are a plain case, a
   wrapped **command** (`ArchitectureConverter.toCase`), and a wrapped
