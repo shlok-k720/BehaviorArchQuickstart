@@ -2,7 +2,7 @@
 
 A ready-to-run FTC project showing how to use
 [**BehaviorArchitectures**](https://github.com/shlok-k720/BehaviorArchitectures) —
-a library that gives your robot code three composable ways to structure
+a library that gives your robot code composable ways to structure
 behavior:
 
 - **Behavior trees** — reactive, priority-ordered decision making
@@ -11,8 +11,13 @@ behavior:
   requirement tokens, triggers, and command groups.
 - **State machines** — explicit states with transitions, for routines that
   are naturally "do this, then that, then the other thing".
+- **Streams** (`cmd2`) — values that update every loop, and actions built
+  from them. The main way to write actions in v1.0.0.
+- **Dataflow** — sensor values wired through math, filters, and PID.
+- **Actors** — parts of the robot that talk by sending messages.
+- **GOAP** — autos that plan their own steps and replan when things change.
 
-All three run through one `ArchitectureManager` with one shared blackboard,
+All of them run through one `ArchitectureManager` with one shared blackboard,
 and they convert into each other: a command can run as a state-machine
 state, a tree can run as a command, and so on. This quickstart is based on
 the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
@@ -31,7 +36,7 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
    }
 
    dependencies {
-       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v0.2.2'
+       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.0'
    }
    ```
 
@@ -162,7 +167,7 @@ freely — write each OpMode in whichever language you prefer.
 ## Using BehaviorArchitectures in your own project
 
 Add the JitPack repository and the `ftc` artifact (it brings in the
-`behaviorTrees`, `cmd1`, and `fsm` modules, plus
+`behaviorTrees`, `cmd1`, `cmd2`, `dataflow`, `actors`, `goap`, and `fsm` modules, plus
 [FTCUtils](https://github.com/shlok-k720/FTCUtils)):
 
 ```groovy
@@ -173,7 +178,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v0.2.2'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.0'
 }
 ```
 
@@ -185,7 +190,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v0.2.2")
+    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.0")
 }
 ```
 
