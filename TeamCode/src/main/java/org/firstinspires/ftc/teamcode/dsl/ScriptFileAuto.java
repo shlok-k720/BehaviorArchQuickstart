@@ -50,7 +50,7 @@ public class ScriptFileAuto extends ArchitecturalOpMode {
                         Streams.waitMs(500),
                         Streams.runOnce(() -> robot.closeClaw())));
 
-        ScriptSyntax syntax = ScriptSyntax.builder().comment("//").build();
+        ScriptSyntax syntax = ScriptSyntax.defaults(); // # comments
 
         try {
             String text = loadScript();

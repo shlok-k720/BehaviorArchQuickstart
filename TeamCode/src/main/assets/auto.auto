@@ -1,6 +1,6 @@
 # Sample .auto script for ScriptFileAuto.
-# Copy to /sdcard/FIRST/auto.auto on the Robot Controller,
-# or edit it in the browser editor on the docs site.
+# Bundled in assets — edit here, redeploy, done.
+# Or edit it in the browser editor on the docs site.
 drive 2000
 parallel {
     wait 300
