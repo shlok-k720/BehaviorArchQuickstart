@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  # Compile-check every example (Java and Kotlin) in TeamCode against
+  # the pinned BehaviorArchitectures / FTCUtils versions, so an API
+  # change in the library that breaks an example fails here instead of
+  # in a user's Android Studio. This only compiles; it does not build
+  # or sign an APK.
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Compile TeamCode examples
+        run: >
+          ./gradlew
+          :TeamCode:compileDebugKotlin
+          :TeamCode:compileDebugJavaWithJavac
+          --console=plain
