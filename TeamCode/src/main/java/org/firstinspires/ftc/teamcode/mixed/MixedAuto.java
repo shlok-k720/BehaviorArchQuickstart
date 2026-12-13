@@ -45,7 +45,7 @@ public class MixedAuto extends ArchitecturalOpMode {
 
     @Override
     protected void build(ArchitectureManager manager) {
-        manager.jStateMachine(b -> b
+        manager.stateMachine(b -> b
                 .initial(State.of(MixedState.DRIVE_FWD))
                 .addCase(new DriveCase(State.of(MixedState.DRIVE_FWD), robot, 0.5, 0, 0, 1.0))
                 // A command sequence, running as an FSM state.

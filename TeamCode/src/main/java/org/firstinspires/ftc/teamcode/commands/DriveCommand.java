@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.commands;
 
 import com.rmsftc.cmd1.EndCondition;
-import com.rmsftc.cmd1.Status;
 import com.rmsftc.cmd1.cmd.Command;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -16,9 +15,9 @@ import java.util.function.DoubleSupplier;
  * <ul>
  *   <li>{@code start()} — runs once when the command is scheduled.</li>
  *   <li>{@code loop()} — runs every scheduler tick while running.</li>
- *   <li>{@code status()} — return {@link Status#FINISHED} when done, or
- *       {@link Status#RUNNING} to keep going. This one never finishes on
- *       its own; it runs until another command needs the drive.</li>
+ *   <li>{@code isRunning()} — return {@code true} to keep going, or
+ *       {@code false} when done. This one never finishes on its own; it
+ *       runs until another command needs the drive.</li>
  *   <li>{@code end(EndCondition)} — runs once when the command finishes or
  *       is interrupted; {@code endCondition} says which.</li>
  * </ul>
@@ -52,8 +51,8 @@ public class DriveCommand extends Command {
     }
 
     @Override
-    public Status status() {
-        return Status.RUNNING;
+    public boolean isRunning() {
+        return true;
     }
 
     @Override

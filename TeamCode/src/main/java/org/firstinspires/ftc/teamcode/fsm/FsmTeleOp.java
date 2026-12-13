@@ -43,7 +43,7 @@ public class FsmTeleOp extends ArchitecturalOpMode {
 
     @Override
     protected void build(ArchitectureManager manager) {
-        manager.jStateMachine(b -> b
+        manager.stateMachine(b -> b
                 .initial(State.of(TeleState.IDLE))
                 .addCase(new IdleCase(robot,
                         () -> -gamepad1.left_stick_y,

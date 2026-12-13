@@ -74,7 +74,7 @@ public class LoggingExample extends LinearOpMode {
         LogSystem telemetrySink = manager.telemetryLogger(telemetry);
 
         // A tiny tree so real NODE_* caption events flow through the bus.
-        manager.jTree(t -> t
+        manager.tree(t -> t
                 .sequence("demo", s -> s
                         .action("drive", () -> {
                             robot.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);

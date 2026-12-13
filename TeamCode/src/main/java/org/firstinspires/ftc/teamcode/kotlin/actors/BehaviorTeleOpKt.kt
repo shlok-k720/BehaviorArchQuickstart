@@ -10,7 +10,8 @@ import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.robot.Robot
 
-/** Actors the short way in Kotlin (v1.0.2): handler table + state switch. */
+/** Actors the short way in Kotlin: handler table + state switch.
+ * `onMessage<T>` names only the message subtype (v1.1.0). */
 @TeleOp(name = "Kotlin Actors: Behavior", group = "BehaviorArchitectures")
 class BehaviorTeleOpKt : ArchitecturalOpMode() {
 
@@ -28,10 +29,10 @@ class BehaviorTeleOpKt : ArchitecturalOpMode() {
 
     override fun build(manager: ArchitectureManager) {
         intake = actor<IntakeMsg>("intake") {
-            onMessage<IntakeMsg, IntakeMsg.Start> {
+            onMessage<IntakeMsg.Start> {
                 robot.setIntakePower(1.0)
                 becomeStacked {
-                    onMessage<IntakeMsg, IntakeMsg.Stop> {
+                    onMessage<IntakeMsg.Stop> {
                         robot.setIntakePower(0.0)
                         unbecome()
                     }

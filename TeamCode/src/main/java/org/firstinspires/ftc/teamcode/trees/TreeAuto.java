@@ -36,7 +36,7 @@ public class TreeAuto extends ArchitecturalOpMode {
 
     @Override
     protected void build(ArchitectureManager manager) {
-        manager.jTree(b -> b
+        manager.tree(b -> b
                 .sequence("score routine", s -> s
                         .node(new DriveForTimeNode("drive forward", manager.blackboard(), robot,
                                 0.5, 0, 0, 1.0))

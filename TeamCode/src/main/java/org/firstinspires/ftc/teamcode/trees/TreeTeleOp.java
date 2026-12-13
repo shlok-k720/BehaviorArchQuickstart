@@ -33,7 +33,7 @@ public class TreeTeleOp extends ArchitecturalOpMode {
 
     @Override
     protected void build(ArchitectureManager manager) {
-        manager.jTree(b -> b
+        manager.tree(b -> b
                 // Child 1: intake while A is held.
                 .sequence("intake while A", s -> s
                         .condition("A pressed", () -> gamepad1.a)

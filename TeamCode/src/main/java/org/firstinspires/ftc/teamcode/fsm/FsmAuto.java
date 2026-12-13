@@ -41,7 +41,7 @@ public class FsmAuto extends ArchitecturalOpMode {
 
     @Override
     protected void build(ArchitectureManager manager) {
-        manager.jStateMachine(b -> b
+        manager.stateMachine(b -> b
                 .initial(State.of(AutoState.DRIVE_FWD))
                 .addCase(new DriveCase(State.of(AutoState.DRIVE_FWD), robot, 0.5, 0, 0, 1.0))
                 .addCase(new IntakeCase(State.of(AutoState.INTAKE), robot, 2.0))

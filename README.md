@@ -36,7 +36,10 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
    }
 
    dependencies {
-       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.3'
+       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0'
+       // The examples import FTCUtils directly, so it is declared
+       // directly too, not just pulled in transitively.
+       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.1.4'
    }
    ```
 
@@ -58,7 +61,7 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
 ## The examples
 
 Every example drives the same simple robot (`robot/Robot.java`: mecanum
-drive + intake + claw), so you can compare the same behavior written three
+drive + intake + claw), so you can compare the same behavior written several
 ways.
 
 ### `org.firstinspires.ftc.teamcode.robot`
@@ -85,7 +88,7 @@ ways.
 - **`CommandAuto`** — a sequential routine built with
   `manager.commands(...)`; timed drives use `race` against a wait.
 - **`DriveCommand`** — writing your own command by subclassing `Command`
-  (`start` / `loop` / `status` / `end`), with requirement tokens.
+  (`start` / `loop` / `isRunning` / `end`), with requirement tokens.
 
 ### `org.firstinspires.ftc.teamcode.fsm` — state machines
 
@@ -101,6 +104,9 @@ ways.
 - **`StreamTeleOp`** — default drive stream plus button triggers for
   intake and scoring, each claiming its subsystem.
 - **`StreamAuto`** — sequence/parallel/timeout stream operators.
+- **`SubscribeTeleOp`** — `subscribe(command)`: schedule a command every
+  time a stream's value changes (claw on a trigger crossing halfway),
+  without polling in `onLoop`.
 
 ### `org.firstinspires.ftc.teamcode.dsl` — auto scripts (new in v1.0.0)
 
@@ -111,6 +117,9 @@ docs site.
 
 - **`DslAuto`** — the auto as a readable script: timeout/parallel blocks,
   steps top to bottom. Kotlin version in `kotlin/dsl`.
+- **`CustomAutoScript`** — making your own script language: register your
+  robot's actions as named verbs, then write the auto as text.
+- **`ScriptFileAuto`** — runs the bundled `.auto` script file (above).
 
 ### `org.firstinspires.ftc.teamcode.dataflow` — dataflow (new in v1.0.0)
 
@@ -120,17 +129,15 @@ docs site.
 ### `org.firstinspires.ftc.teamcode.actors` — actors (new in v1.0.0)
 
 - **`ActorTeleOp`** — the intake is an actor; buttons send it messages.
+- **`BehaviorTeleOp`** — actors the short way: a behavior (handler) table
+  with `become`/`unbecome` state switching and stashing, no subclass.
+- **`SupervisorTeleOp`** — a supervisor owns named child actors: route a
+  message to one child, broadcast to all, stopped children restart.
 
 ### `org.firstinspires.ftc.teamcode.goap` — GOAP (new in v1.0.0)
 
 - **`GoapAuto`** — actions with needs/effects/costs; the planner finds
   collect → score on its own and replans if the world changes.
-
-### `org.firstinspires.ftc.teamcode.kotlin` — Kotlin versions
-
-Every example above also exists in Kotlin under `kotlin/` (`kotlin/streams`,
-`kotlin/dataflow`, `kotlin/actors`, `kotlin/goap`, plus the older trees,
-commands, fsm, and mixed examples), named with a `Kt` suffix.
 
 ### `org.firstinspires.ftc.teamcode.mixed` — all together
 
@@ -144,8 +151,10 @@ commands, fsm, and mixed examples), named with a `Kt` suffix.
 ### `org.firstinspires.ftc.teamcode.ftcutils` — FTCUtils features
 
 BehaviorArchitectures builds on [FTCUtils](https://github.com/shlok-k720/FTCUtils),
-and the `ftc` artifact brings it in — so every FTCUtils feature is
-available in your OpModes too. This package tours all of it:
+and this project declares it directly in `TeamCode/build.gradle`
+(`com.github.shlok-k720.FTCUtils:ftc:v0.1.4`) because the examples import
+it — so every FTCUtils feature is available in your OpModes too. This
+package tours it:
 
 - **`FtcUtilsTour`** — one runnable OpMode printing the results of the
   pure-JVM examples below.
@@ -173,18 +182,16 @@ available in your OpModes too. This package tours all of it:
   `telemetryLogger` sink), the telemetry-module loggers (`SystemLogger`,
   `StringLogger`, `MultipleLogger`, `Strings`), and HTML logging
   (`Html`, `HtmlLogger`, `TelemetryLogger` with `logHTML`/`logBold`).
-- **`DaemonTeleOp`** — daemons: your own `@FTCDaemon` method, the
-  built-in `ClockManager` dt daemon, and `ArchitectureDaemon` ticking
-  an `ArchitectureManager` from the daemon loop.
 - **`SmartDriveTeleOp`** — `SmartMotor` (rate-limited motors) and
   `MecanumDrive` with robot- and field-centric driving.
 - **`MenuAuto`** — pre-match `Prompter`/`GamepadMenu` selection
   (alliance, start position) persisted with `Storage`.
 
-### `org.firstinspires.ftc.teamcode.kotlin` — the same examples in Kotlin
+### `org.firstinspires.ftc.teamcode.kotlin` — Kotlin versions
 
-Kotlin is set up in the Gradle files (Kotlin 2.3.20, `jvmTarget 1.8`),
-and this package mirrors the Java examples using the Kotlin DSLs:
+Kotlin is set up in the Gradle files (Kotlin 2.3.20, `jvmTarget 1.8`).
+Not every Java example has a Kotlin twin; the ones that do live under
+`kotlin/`, named with a `Kt` suffix, and use the Kotlin DSLs:
 
 - **`kotlin.trees.TreeTeleOpKt`** — `manager.tree { ... }` with lambda
   `action`/`condition` nodes.
@@ -192,6 +199,16 @@ and this package mirrors the Java examples using the Kotlin DSLs:
   DSL (`runOnce`, `waitMs`, `race`, Java commands via `command(...)`).
 - **`kotlin.fsm.FsmAutoKt`** — the `manager.stateMachine { ... }` DSL
   (`case { onStart / onExecute / transitionToNext() }`).
+- **`kotlin.streams.StreamTeleOpKt`** and **`kotlin.streams.StreamAutoKt`**
+  — the stream TeleOp and auto, Kotlin syntax.
+- **`kotlin.dataflow.DataflowTeleOpKt`** — the dataflow node graph.
+- **`kotlin.actors.ActorTeleOpKt`** — the intake actor; a sealed class is
+  the closed message list.
+- **`kotlin.actors.BehaviorTeleOpKt`** — the behavior-table actor, with
+  single-argument `onMessage<T>` handlers (v1.1.0).
+- **`kotlin.goap.GoapAutoKt`** — the self-planning GOAP auto.
+- **`kotlin.dsl.DslAutoKt`** — the auto script with receiver lambdas.
+- **`kotlin.dsl.CustomAutoScriptKt`** — your own script verbs, in Kotlin.
 - **`kotlin.mixed.MixedAutoKt`** — `ArchitectureConverter` composition,
   Kotlin syntax.
 - **`kotlin.ftcutils.FtcUtilsKt`** — FTCUtils from Kotlin (`Clock`,
@@ -202,9 +219,11 @@ freely — write each OpMode in whichever language you prefer.
 
 ## Using BehaviorArchitectures in your own project
 
-Add the JitPack repository and the `ftc` artifact (it brings in the
-`behaviorTrees`, `cmd1`, `cmd2`, `dataflow`, `actors`, `goap`, and `fsm` modules, plus
-[FTCUtils](https://github.com/shlok-k720/FTCUtils)):
+Add the JitPack repository and the `ftc` artifact (it exports the
+`behaviorTrees`, `cmd1`, `cmd2`, `dataflow`, `actors`, `goap`, and `fsm`
+modules). If your own code imports [FTCUtils](https://github.com/shlok-k720/FTCUtils)
+directly — as this quickstart's examples do — declare it directly too,
+instead of relying on it arriving transitively:
 
 ```groovy
 // build.gradle (TeamCode)
@@ -214,7 +233,8 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.3'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0'
+    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.1.4'
 }
 ```
 
@@ -226,7 +246,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.0.3")
+    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0")
+    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.1.4")
 }
 ```
 
@@ -268,6 +289,22 @@ form (used throughout this quickstart) and a Kotlin DSL form.
 - **Behavior tree** — behavior is a priority list that must react
   continuously ("if we have a game piece, do X; else if the intake is
   free, do Y; else drive").
+- **Streams** (`cmd2`) — you think in values that update every loop
+  (stick position, sensor reading, "is the claw closed?") and want
+  actions built from them: triggers, timeouts, and requirement claims
+  without a scheduler to manage by hand.
+- **Dataflow** — a sensor value needs a pipeline before anyone uses it:
+  smoothing, deadband, shaping, PID. Wire the nodes once, read the
+  result every loop.
+- **Actors** — a mechanism owns its own state and other code should ask
+  it by message instead of reaching into it ("start intake", "stop"),
+  especially when messages can arrive while it is busy.
+- **GOAP** — the auto's steps depend on the world: actions declare what
+  they need and what they achieve, and the planner finds (and replans)
+  the order itself.
+- **Auto scripts (DSL)** — the routine reads best as a list of named
+  steps, or you want to edit the auto as a text file (`.auto`) instead
+  of recompiling.
 
 And when one routine needs two styles, convert instead of rewriting:
 `ArchitectureConverter` wraps commands as cases, trees as commands, state
