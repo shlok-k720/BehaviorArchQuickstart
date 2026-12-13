@@ -13,7 +13,6 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -74,7 +73,7 @@ public class ScriptFileAuto extends ArchitecturalOpMode {
             while ((read = in.read(buffer)) != -1) {
                 out.write(buffer, 0, read);
             }
-            return out.toString(StandardCharsets.UTF_8.name());
+            return out.toString("UTF-8");
         }
     }
 
