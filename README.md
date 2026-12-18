@@ -40,6 +40,9 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
        // The examples import FTCUtils directly, so it is declared
        // directly too, not just pulled in transitively.
        implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.1.4'
+       // FTCUtils' geometry classes extend Pedro types (compileOnly
+       // there), so projects using them declare Pedro themselves.
+       implementation 'com.pedropathing:core:3.0.2'
    }
    ```
 
@@ -235,6 +238,9 @@ repositories {
 dependencies {
     implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0'
     implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.1.4'
+    // Needed if you use FTCUtils' geometry classes (they extend Pedro
+    // types; Pedro is compileOnly in FTCUtils).
+    implementation 'com.pedropathing:core:3.0.2'
 }
 ```
 
@@ -248,6 +254,9 @@ repositories {
 dependencies {
     implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0")
     implementation("com.github.shlok-k720.FTCUtils:ftc:v0.1.4")
+    // Needed if you use FTCUtils' geometry classes (they extend Pedro
+    // types; Pedro is compileOnly in FTCUtils).
+    implementation("com.pedropathing:core:3.0.2")
 }
 ```
 
@@ -315,3 +324,4 @@ machines as tree nodes, and more.
 - [BehaviorArchitectures](https://github.com/shlok-k720/BehaviorArchitectures) — the library
 - [FTCUtils](https://github.com/shlok-k720/FTCUtils) — utilities the library builds on (blackboard, clocks, logging)
 - [FTC SDK](https://github.com/FIRST-Tech-Challenge/FtcRobotController) — the upstream quickstart this project is based on
+
