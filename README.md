@@ -36,10 +36,10 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
    }
 
    dependencies {
-       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.0'
+       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.1'
        // The examples import FTCUtils directly, so it is declared
        // directly too, not just pulled in transitively.
-       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.0'
+       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.1'
        // FTCUtils' geometry classes extend Pedro types (compileOnly
        // there), so projects using them declare Pedro themselves.
        implementation 'com.pedropathing:core:3.0.2'
@@ -155,7 +155,7 @@ docs site.
 
 BehaviorArchitectures builds on [FTCUtils](https://github.com/shlok-k720/FTCUtils),
 and this project declares it directly in `TeamCode/build.gradle`
-(`com.github.shlok-k720.FTCUtils:ftc:v0.2.0`) because the examples import
+(`com.github.shlok-k720.FTCUtils:ftc:v0.2.1`) because the examples import
 it — so every FTCUtils feature is available in your OpModes too. This
 package tours it:
 
@@ -257,8 +257,8 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.0'
-    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.0'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.1'
+    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.1'
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation 'com.pedropathing:core:3.0.2'
@@ -273,8 +273,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.0")
-    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.2.0")
+    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.1")
+    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.2.1")
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation("com.pedropathing:core:3.0.2")
