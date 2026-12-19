@@ -36,10 +36,10 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
    }
 
    dependencies {
-       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0'
+       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.0'
        // The examples import FTCUtils directly, so it is declared
        // directly too, not just pulled in transitively.
-       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.1.4'
+       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.0'
        // FTCUtils' geometry classes extend Pedro types (compileOnly
        // there), so projects using them declare Pedro themselves.
        implementation 'com.pedropathing:core:3.0.2'
@@ -155,7 +155,7 @@ docs site.
 
 BehaviorArchitectures builds on [FTCUtils](https://github.com/shlok-k720/FTCUtils),
 and this project declares it directly in `TeamCode/build.gradle`
-(`com.github.shlok-k720.FTCUtils:ftc:v0.1.4`) because the examples import
+(`com.github.shlok-k720.FTCUtils:ftc:v0.2.0`) because the examples import
 it — so every FTCUtils feature is available in your OpModes too. This
 package tours it:
 
@@ -180,13 +180,29 @@ package tours it:
 - **`BlackboardLoggerExample`** — typed `Blackboard` values with change
   callbacks, and the `Logger`/`LogSystem` pipeline (with `Html`
   formatting helpers).
-- **`LoggingExample`** — the full logging tour: the core log bus
-  (`Logger`/`LogSystem`, library `Captions`, the manager's
-  `telemetryLogger` sink), the telemetry-module loggers (`SystemLogger`,
-  `StringLogger`, `MultipleLogger`, `Strings`), and HTML logging
-  (`Html`, `HtmlLogger`, `TelemetryLogger` with `logHTML`/`logBold`).
-- **`SmartDriveTeleOp`** — `SmartMotor` (rate-limited motors) and
-  `MecanumDrive` with robot- and field-centric driving.
+- **`LoggingExample`** — the full logging tour: typed log types
+  (`LogType`, `BAType`), quiet by default with opt-in per type
+  (`manager.enableLogging(telemetry, BAType.TREES)`,
+  `Logger.enableType(...)`), `LogSinks` for telemetry/logcat/file,
+  and faults.
+- **`TelemetryLoggerExample`** — the telemetry display loggers
+  (`TelemetryLogger`, `MultipleTelemetryLogger`,
+  `StringTelemetryLogger`, `SystemTelemetryLogger`, and the FTC one,
+  `FtcTelemetryLogger`). `Logger` now only means the log system.
+- **`DashboardTeleOp`** — UtilDashboard: the web page your robot
+  serves (Home / DriverStation / Log Files default pages, gamepad
+  view and browser control, commented Limelight/OpenCV camera pages
+  and Tab/Split page-group examples). Open
+  `http://<robot-ip>:20373/` while it runs.
+- **`MotorExExample`** — `MotorEx` + `PowerCache` (rate-limited
+  motors that skip unchanged hardware writes; replaces `SmartMotor`,
+  kept as a deprecated alias for one release), shared
+  `LimiterConfig`, and `MecanumDrive` raw-motor constructors.
+  (`SmartDriveTeleOp` still shows the older `SmartMotor` spelling
+  with robot- and field-centric driving.)
+- **`DaemonsExample`** — explicit `Daemons.register`/`Daemons.start`
+  background work, and `Clock.getInstance()` (its dt is the daemon
+  tick interval, about 5 ms, not your loop time).
 - **`MenuAuto`** — pre-match `Prompter`/`GamepadMenu` selection
   (alliance, start position) persisted with `Storage`.
 
@@ -208,7 +224,7 @@ Not every Java example has a Kotlin twin; the ones that do live under
 - **`kotlin.actors.ActorTeleOpKt`** — the intake actor; a sealed class is
   the closed message list.
 - **`kotlin.actors.BehaviorTeleOpKt`** — the behavior-table actor, with
-  single-argument `onMessage<T>` handlers (v1.1.0).
+  single-argument `onMessage<T>` handlers.
 - **`kotlin.goap.GoapAutoKt`** — the self-planning GOAP auto.
 - **`kotlin.dsl.DslAutoKt`** — the auto script with receiver lambdas.
 - **`kotlin.dsl.CustomAutoScriptKt`** — your own script verbs, in Kotlin.
@@ -216,6 +232,11 @@ Not every Java example has a Kotlin twin; the ones that do live under
   Kotlin syntax.
 - **`kotlin.ftcutils.FtcUtilsKt`** — FTCUtils from Kotlin (`Clock`,
   units, `MathUtils`, `Statistics`, the shared Java config class).
+- **`kotlin.ftcutils.LoggingExampleKt`**,
+  **`kotlin.ftcutils.DashboardTeleOpKt`**,
+  **`kotlin.ftcutils.MotorExExampleKt`**, and
+  **`kotlin.ftcutils.DaemonsExampleKt`** — Kotlin twins of the
+  FTCUtils examples above.
 
 Java and Kotlin examples share the same `Robot` class and can be mixed
 freely — write each OpMode in whichever language you prefer.
@@ -236,8 +257,8 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0'
-    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.1.4'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.0'
+    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.0'
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation 'com.pedropathing:core:3.0.2'
@@ -252,8 +273,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0")
-    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.1.4")
+    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.0")
+    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.2.0")
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation("com.pedropathing:core:3.0.2")

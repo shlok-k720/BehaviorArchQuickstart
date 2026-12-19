@@ -43,12 +43,12 @@ dependencies {
     // the FTC integration module (ArchitecturalOpMode). The ftc artifact
     // exports behaviorTrees, cmd1, cmd2, fsm, dataflow, actors, goap,
     // and FTCUtils.
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.1.0'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.0'
 
     // FTCUtils: the examples import it directly (Clock, Logger, config,
     // math, telemetry, ...), so declare it directly instead of relying
     // on it arriving transitively through BehaviorArchitectures.
-    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.1.4'
+    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.0'
 
     // Pedro Pathing: FTCUtils' geometry classes (Pose, Vector, DriveVector)
     // extend Pedro types, so projects using them need Pedro on the classpath.

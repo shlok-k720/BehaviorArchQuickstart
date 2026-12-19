@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.rmsftc.utils.AllianceColor;
 import com.rmsftc.utils.ftc.telemetry.GamepadMenu;
-import com.rmsftc.utils.ftc.telemetry.TelemetryLogger;
+import com.rmsftc.utils.ftc.telemetry.FtcTelemetryLogger;
 import com.rmsftc.utils.ftc.utils.Storage;
 import com.rmsftc.utils.ftc.utils.Value;
 import com.rmsftc.utils.telemetry.selection.AnswerChoice;
@@ -38,7 +38,7 @@ public class MenuAuto extends LinearOpMode {
 
         String lastAlliance = storage.get("alliance", Value.STRING, "Red");
 
-        Prompter prompter = new Prompter(new TelemetryLogger(telemetry),
+        Prompter prompter = new Prompter(new FtcTelemetryLogger(telemetry),
                 Select.q("Alliance", Select.a(lastAlliance),
                         Select.a("Red"), Select.a("Blue")),
                 Select.q("Start position", Select.a("Near"),
