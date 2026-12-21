@@ -17,7 +17,7 @@ behavior:
 - **Actors** — parts of the robot that talk by sending messages.
 - **GOAP** — autos that plan their own steps and replan when things change.
 
-All of them run through one `ArchitecturalOpMode` (BA v1.3.0: call the
+All of them run through one `ArchitecturalOpMode` (BA v1.3.1: call the
 delegate methods — `tree(...)`, `commands(...)`, `schedule(...)`,
 `enableLogging(...)` — directly in `build()`; `ArchitectureManager` and
 `build(manager)` are deprecated) with one shared blackboard, which is
@@ -40,10 +40,13 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
    }
 
    dependencies {
-       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.0'
+       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.1'
        // The examples import FTCUtils directly, so it is declared
        // directly too, not just pulled in transitively.
-       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.0'
+       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.1'
+       // Optional companion (automated leaving/parking; not used by
+       // these examples): FtcAutoPark
+       // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.1'
        // FTCUtils' geometry classes extend Pedro types (compileOnly
        // there), so projects using them declare Pedro themselves.
        implementation 'com.pedropathing:core:3.0.2'
@@ -91,7 +94,8 @@ ways.
 
 - **`CommandTeleOp`** — a default drive command plus gamepad triggers:
   **A** held runs the intake (`whileTrue`), **B** runs a score sequence
-  (`onTrue`).
+  (`onTrue`). `scheduler()` is typed as the `Scheduler` interface
+  (the shared instance can be swapped, see below).
 - **`CommandAuto`** — a sequential routine built with
   `commands(...)`; timed drives use `race` against a wait.
 - **`DriveCommand`** — writing your own command by subclassing `CommandBase`
@@ -160,7 +164,7 @@ docs site.
 
 BehaviorArchitectures builds on [FTCUtils](https://github.com/shlok-k720/FTCUtils),
 and this project declares it directly in `TeamCode/build.gradle`
-(`com.github.shlok-k720.FTCUtils:ftc:v0.3.0`) because the examples import
+(`com.github.shlok-k720.FTCUtils:ftc:v0.3.1`) because the examples import
 it — so every FTCUtils feature is available in your OpModes too. This
 package tours it:
 
@@ -168,8 +172,11 @@ package tours it:
   pure-JVM examples below.
 - **`RobotConfig`** — the config system: `Var`/`Val` tunables in a
   `Configuration` (the pattern `PidConfig`/`LimiterConfig` use).
-- **`TimingExample`** — `Clock` and the `Clock.Helper` delta-time
-  pattern used across this quickstart, plus unit-tagged
+- **`TimingExample`** — the shared clock (`Clock.getInstance()` in
+  Java, `Clock.instance` in Kotlin; swap in a fake with
+  `Clock.setInstance(...)` / `Clock.instance = ...`) and the
+  `Clock.Helper` delta-time pattern used across this quickstart, plus
+  unit-tagged
   `NumericalValue` conversions (degrees↔radians, inches↔meters, …).
 - **`MathExample`** — `MathUtils` (clamp, deadband, angle wrapping,
   rate limiting), `Statistics`, and `Matrix` algebra.
@@ -278,8 +285,11 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.0'
-    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.0'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.1'
+    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.1'
+    // Optional companion (automated leaving/parking; not used by
+    // these examples): FtcAutoPark
+    // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.1'
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation 'com.pedropathing:core:3.0.2'
@@ -294,8 +304,11 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.0")
-    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.3.0")
+    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.1")
+    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.3.1")
+    // Optional companion (automated leaving/parking; not used by
+    // these examples): FtcAutoPark
+    // implementation("com.github.shlok-k720.FtcAutoPark:ftc:v0.3.1")
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation("com.pedropathing:core:3.0.2")
@@ -330,6 +343,36 @@ public class MyAuto extends ArchitecturalOpMode {
 
 Java and Kotlin are both fully supported: every builder has a Java-facing
 form (used throughout this quickstart) and a Kotlin DSL form.
+
+## What changed in BA v1.3.1 / FTCUtils v0.3.1
+
+- **Shared clock (breaking):** `Clock.SYSTEM` is gone. Read the shared
+  clock as `Clock.instance` (Kotlin) / `Clock.getInstance()` (Java)
+  everywhere, so swapping it takes effect: `Clock.instance = fake`
+  (Kotlin) / `Clock.setInstance(fake)` (Java) installs a fake clock for
+  tests — install before building anything that captures it, restore
+  with `Clock.system()`. Core `Clock` is now a Kotlin `fun interface`.
+  See `TimingExample` / `kotlin.ftcutils.FtcUtilsKt`.
+- **`setInstance(...)` is back on every shared instance:**
+  cmd1 `Scheduler.setInstance(...)` (Kotlin: `Scheduler.instance = ...`),
+  cmd2 `Scheduler.setInstance(...)`, `ActorSystem.setInstance(...)`,
+  and `DataflowRuntime.setInstance(...)` replace the shared instance —
+  install before building/scheduling/spawning anything; the old
+  instance is not reset for you.
+- **`scheduler()` returns the `Scheduler` interface**, not
+  `SchedulerImpl` (`ArchitecturalOpMode.scheduler()` and the deprecated
+  `ArchitectureManager.scheduler()`), because the installed instance
+  may be a `QueueScheduler` (one command at a time, no
+  triggers/defaults — strictly sequential autos; see `CommandAuto`).
+  Cast to `SchedulerImpl` for impl-only accessors (`blackboard()`,
+  `runningCommands()`, `clock()`). The runtime always uses the shared
+  scheduler instance; the use-shared-scheduler opt-out (and
+  `ArchitectureManager(clock, isOpModeActive)`'s second argument) is
+  deleted — install a custom `SchedulerImpl`/`QueueScheduler` via
+  `Scheduler.setInstance(...)` instead.
+- **FtcAutoPark v0.3.1** (companion library, not a dependency of this
+  quickstart): FTCUtils `:logger` pin bump only, no API changes. The
+  current pin is shown commented-out in the install snippets above.
 
 ## What changed in BA v1.3.0 / FTCUtils v0.3.0
 

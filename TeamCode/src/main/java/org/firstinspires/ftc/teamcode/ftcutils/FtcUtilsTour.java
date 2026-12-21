@@ -33,7 +33,7 @@ public class FtcUtilsTour extends LinearOpMode {
             telemetry.addData("Control", ControlExample.demo());
             telemetry.addData("Filters", FilterExample.demo());
             telemetry.addData("Geometry", GeometryExample.demo());
-            telemetry.addData("Clock now (s)", Clock.SYSTEM.nowSeconds());
+            telemetry.addData("Clock now (s)", Clock.getInstance().nowSeconds());
             telemetry.addData("5s routine done", done);
             telemetry.update();
         }

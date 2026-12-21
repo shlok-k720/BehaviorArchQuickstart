@@ -140,7 +140,7 @@ public class FsmTeleOp extends ArchitecturalOpMode {
     /** Opens the claw for half a second, then returns to IDLE. */
     private static class ScoreCase extends Case {
         private final Robot robot;
-        private final Clock.Helper timer = new Clock.Helper(Clock.SYSTEM);
+        private final Clock.Helper timer = new Clock.Helper(Clock.getInstance());
         private double elapsedSeconds;
 
         ScoreCase(Robot robot) {

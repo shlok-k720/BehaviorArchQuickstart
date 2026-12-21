@@ -18,7 +18,7 @@ public class DriveCase extends Case {
     private final double strafe;
     private final double turn;
     private final double seconds;
-    private final Clock.Helper timer = new Clock.Helper(Clock.SYSTEM);
+    private final Clock.Helper timer = new Clock.Helper(Clock.getInstance());
     private double elapsedSeconds;
 
     public DriveCase(State state, Robot robot,

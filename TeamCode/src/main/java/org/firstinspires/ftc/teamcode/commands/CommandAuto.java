@@ -39,6 +39,15 @@ public class CommandAuto extends ArchitecturalOpMode {
 
     @Override
     protected void build() {
+        // Strictly sequential auto? You can swap the shared scheduler
+        // before scheduling anything:
+        //   Scheduler.setInstance(new com.rmsftc.cmd1.scheduler.QueueScheduler());
+        // scheduler() then returns that QueueScheduler (it is typed as
+        // the Scheduler interface). It runs one command at a time, with
+        // no triggers/defaults — and the swap persists, so restore a
+        // SchedulerImpl afterwards if later OpModes need one. This
+        // example keeps the default scheduler.
+        //
         // The cast picks the Java (Consumer) overload over the Kotlin DSL one.
         commands((Consumer<CommandsBuilder>) b -> b
                 // Drive forward 1 s.

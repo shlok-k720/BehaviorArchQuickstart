@@ -24,6 +24,13 @@ class CommandAutoKt : ArchitecturalOpMode() {
     }
 
     override fun build() {
+        // Strictly sequential auto? Swap the shared scheduler before
+        // scheduling anything: `Scheduler.instance = QueueScheduler()`
+        // (Java: `Scheduler.setInstance(...)`). scheduler() is typed as
+        // the Scheduler interface and returns the installed instance.
+        // A QueueScheduler has no triggers/defaults and the swap
+        // persists, so restore a SchedulerImpl afterwards if later
+        // OpModes need one. This example keeps the default scheduler.
         commandsDsl { b -> with(b) {
             // Intake while driving forward for up to 1.2 s.
             race {

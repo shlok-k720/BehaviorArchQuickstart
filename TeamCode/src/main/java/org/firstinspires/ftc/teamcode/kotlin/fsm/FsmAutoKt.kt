@@ -27,7 +27,7 @@ class FsmAutoKt : ArchitecturalOpMode() {
     }
 
     override fun build() {
-        val timer = Clock.Helper(Clock.SYSTEM)
+        val timer = Clock.Helper(Clock.instance)
         var elapsed = 0.0
 
         kDSLStateMachine { b -> with(b) {

@@ -28,7 +28,7 @@ public class IntakeCase extends Case {
 
     private final Robot robot;
     private final double seconds;
-    private final Clock.Helper timer = new Clock.Helper(Clock.SYSTEM);
+    private final Clock.Helper timer = new Clock.Helper(Clock.getInstance());
     private double elapsedSeconds;
 
     public IntakeCase(State state, Robot robot, double seconds) {

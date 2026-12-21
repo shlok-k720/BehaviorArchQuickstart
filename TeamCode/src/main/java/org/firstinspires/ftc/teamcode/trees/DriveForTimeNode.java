@@ -32,7 +32,7 @@ public class DriveForTimeNode extends BehaviorNode {
     private final double turn;
     private final double seconds;
 
-    private final Clock.Helper timer = new Clock.Helper(Clock.SYSTEM);
+    private final Clock.Helper timer = new Clock.Helper(Clock.getInstance());
     private double elapsedSeconds;
 
     public DriveForTimeNode(String name, Blackboard blackboard, Robot robot,

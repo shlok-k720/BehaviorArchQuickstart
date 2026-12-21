@@ -43,12 +43,17 @@ dependencies {
     // the FTC integration module (ArchitecturalOpMode). The ftc artifact
     // exports behaviorTrees, cmd1, cmd2, fsm, dataflow, actors, goap,
     // and FTCUtils.
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.0'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.1'
 
     // FTCUtils: the examples import it directly (Clock, Logger, config,
     // math, telemetry, ...), so declare it directly instead of relying
     // on it arriving transitively through BehaviorArchitectures.
-    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.0'
+    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.1'
+
+    // FtcAutoPark (automated leaving/parking) is a separate companion
+    // library; this quickstart does not use it. If your robot does, the
+    // current pin is:
+    // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.1'
 
     // Pedro Pathing: FTCUtils' geometry classes (Pose, Vector, DriveVector)
     // extend Pedro types, so projects using them need Pedro on the classpath.

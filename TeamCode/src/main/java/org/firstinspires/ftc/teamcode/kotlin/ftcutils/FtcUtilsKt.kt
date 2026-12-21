@@ -15,7 +15,12 @@ import org.firstinspires.ftc.teamcode.robot.Robot
  * FTCUtils from Kotlin: the same library the Java examples use, in
  * Kotlin syntax. Highlights:
  *
- * - `Clock.Helper` delta time (the pattern used everywhere here).
+ * - `Clock.Helper` delta time over the shared `Clock.instance`
+ *   (the pattern used everywhere here; Java: `Clock.getInstance()`).
+ *   Swap it in tests with `Clock.instance = fakeClock` (Java:
+ *   `Clock.setInstance(fakeClock)`) before building anything that
+ *   captures it, and restore with `Clock.instance = Clock.system()`.
+ *   The old `Clock.SYSTEM` constant is gone (FTCUtils v0.3.1).
  * - Unit-tagged `NumericalValue` conversions.
  * - `MathUtils` / `Statistics` (Kotlin objects in FTCUtils, called
  *   directly).
@@ -27,7 +32,7 @@ class FtcUtilsKt : LinearOpMode() {
 
     private val robot = Robot()
     private val config = RobotConfig()
-    private val timer = Clock.Helper(Clock.SYSTEM)
+    private val timer = Clock.Helper(Clock.instance)
 
     override fun runOpMode() {
         robot.init(hardwareMap)

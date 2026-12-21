@@ -37,7 +37,7 @@ public class SmartDriveTeleOp extends LinearOpMode {
         SmartMotor backRight = smart("rightBack", limiter);
         MecanumDrive drive = new MecanumDrive(frontLeft, frontRight, backLeft, backRight);
 
-        Clock.Helper timer = new Clock.Helper(Clock.SYSTEM);
+        Clock.Helper timer = new Clock.Helper(Clock.getInstance());
         double headingRadians = 0.0; // replace with IMU heading
 
         waitForStart();
