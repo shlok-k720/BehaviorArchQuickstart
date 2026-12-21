@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.commands;
 
 import com.rmsftc.cmd1.EndCondition;
 import com.rmsftc.cmd1.cmd.Command;
+import com.rmsftc.cmd1.cmd.CommandBase;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
@@ -10,7 +11,8 @@ import java.util.function.DoubleSupplier;
 /**
  * A custom command: drive from three suppliers until interrupted.
  *
- * <p>Writing your own command means subclassing {@link Command} and
+ * <p>Writing your own command means subclassing {@link CommandBase} (the extend-me class;
+ * {@link Command} is the interface it implements) and
  * implementing four methods:
  * <ul>
  *   <li>{@code start()} — runs once when the command is scheduled.</li>
@@ -26,7 +28,7 @@ import java.util.function.DoubleSupplier;
  * new command is scheduled, any running command sharing a token is
  * interrupted (or the new one is blocked, per its interruption behavior).
  */
-public class DriveCommand extends Command {
+public class DriveCommand extends CommandBase {
 
     private final Robot robot;
     private final DoubleSupplier forward;

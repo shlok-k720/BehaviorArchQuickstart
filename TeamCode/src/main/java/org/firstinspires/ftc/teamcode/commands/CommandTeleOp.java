@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.commands;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.rmsftc.cmd1.cmd.Commands;
 import com.rmsftc.cmd1.trigger.Trigger;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 import com.rmsftc.utils.Clock;
 
@@ -28,7 +27,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
  *       {@code INTAKE}, the score sequence requires {@code CLAW}, so they
  *       never fight the drive command or each other.</li>
  * </ul>
- * Triggers are created against the manager's scheduler and registered with
+ * Triggers are created against the OpMode's scheduler (scheduler()) and registered with
  * {@code addTrigger} so {@code tickAll()} polls them every loop.
  */
 @TeleOp(name = "Commands: TeleOp", group = "BehaviorArchitectures")
@@ -43,28 +42,28 @@ public class CommandTeleOp extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
+    protected void build() {
         // Default drive: runs from the first loop tick until interrupted.
-        manager.schedule(new DriveCommand(robot,
+        schedule(new DriveCommand(robot,
                 () -> -gamepad1.left_stick_y,
                 () -> gamepad1.left_stick_x,
                 () -> gamepad1.right_stick_x));
 
         // A held: intake on; released: intake off (the command is cancelled).
-        Trigger intakeButton = new Trigger(() -> gamepad1.a, manager.scheduler(), Clock.SYSTEM);
+        Trigger intakeButton = new Trigger(() -> gamepad1.a, scheduler(), Clock.SYSTEM);
         intakeButton.whileTrue(Commands.startEnd(
                 () -> robot.setIntakePower(1.0),
                 () -> robot.setIntakePower(0),
                 Robot.INTAKE));
-        manager.scheduler().addTrigger(intakeButton);
+        scheduler().addTrigger(intakeButton);
 
         // B pressed: score sequence.
-        Trigger scoreButton = new Trigger(() -> gamepad1.b, manager.scheduler(), Clock.SYSTEM);
+        Trigger scoreButton = new Trigger(() -> gamepad1.b, scheduler(), Clock.SYSTEM);
         scoreButton.onTrue(Commands.sequence(
                 Commands.runOnce(() -> robot.openClaw(), Robot.CLAW),
                 Commands.waitMs(500),
                 Commands.runOnce(() -> robot.closeClaw(), Robot.CLAW)));
-        manager.scheduler().addTrigger(scoreButton);
+        scheduler().addTrigger(scoreButton);
     }
 
     @Override

@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.fsm;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.rmsftc.fsm.State;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -40,8 +39,8 @@ public class FsmAuto extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
-        manager.stateMachine(b -> b
+    protected void build() {
+        stateMachine(b -> b
                 .initial(State.of(AutoState.DRIVE_FWD))
                 .addCase(new DriveCase(State.of(AutoState.DRIVE_FWD), robot, 0.5, 0, 0, 1.0))
                 .addCase(new IntakeCase(State.of(AutoState.INTAKE), robot, 2.0))
@@ -52,7 +51,7 @@ public class FsmAuto extends ArchitecturalOpMode {
 
     @Override
     protected void onLoop() {
-        telemetry.addData("State", manager.machines().get(0).getCurrentState().name());
+        telemetry.addData("State", machines().get(0).getCurrentState().name());
     }
 
     @Override

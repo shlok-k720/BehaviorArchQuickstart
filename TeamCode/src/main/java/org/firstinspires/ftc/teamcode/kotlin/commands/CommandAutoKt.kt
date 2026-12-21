@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.kotlin.commands
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.commands.DriveCommand
 import org.firstinspires.ftc.teamcode.robot.Robot
@@ -9,7 +8,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot
 /**
  * Command-based autonomous in Kotlin, using the `commands { }` DSL.
  *
- * `manager.commands { ... }` builds a command and schedules it
+ * `commandsDsl { b -> with(b) { ... } }` builds a command and schedules it
  * immediately. Steps run in sequence; `race { }` ends when its first
  * child finishes. Requirement tokens (Robot.DRIVE etc.) keep two
  * commands from fighting over the same mechanism. Java command classes
@@ -24,8 +23,8 @@ class CommandAutoKt : ArchitecturalOpMode() {
         robot.init(hardwareMap)
     }
 
-    override fun build(manager: ArchitectureManager) {
-        manager.commands {
+    override fun build() {
+        commandsDsl { b -> with(b) {
             // Intake while driving forward for up to 1.2 s.
             race {
                 run({ robot.setIntakePower(1.0) }, Robot.INTAKE)
@@ -43,7 +42,7 @@ class CommandAutoKt : ArchitecturalOpMode() {
                 command(DriveCommand(robot, { -0.4 }, { 0.0 }, { 0.0 }))
                 waitMs(800)
             }
-        }
+         }}
     }
 
     override fun onStop() {

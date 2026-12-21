@@ -6,7 +6,6 @@ import com.rmsftc.cmd2.dsl.TextScript;
 import com.rmsftc.cmd2.dsl.VerbRegistry;
 import com.rmsftc.cmd2.frp.Stream;
 import com.rmsftc.cmd2.frp.Streams;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -65,7 +64,7 @@ public class CustomAutoScript extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
+    protected void build() {
         // Way 1: text script with your verbs registered by name.
         VerbRegistry verbs = new VerbRegistry()
                 .register("drive", args -> driveFor(Long.parseLong(args[0]), 0.5))
@@ -79,10 +78,10 @@ public class CustomAutoScript extends ArchitecturalOpMode {
                 + "score\n"
                 + "wait 300\n";
 
-        manager.scheduleStream(TextScript.parse(verbs, autoText));
+        scheduleStream(TextScript.parse(verbs, autoText));
 
         // Way 2 (same verbs, code script) would be:
-        // manager.scheduleStream(AutoScript.script(script -> script
+        // scheduleStream(AutoScript.script(script -> script
         //         .step(driveFor(2000, 0.5))
         //         .step(intakeFor(1000))
         //         .step(score())

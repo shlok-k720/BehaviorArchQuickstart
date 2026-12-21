@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.kotlin.dsl
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.rmsftc.cmd2.dsl.autoScript
 import com.rmsftc.cmd2.frp.Streams
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.robot.Robot
 
@@ -21,8 +20,8 @@ class DslAutoKt : ArchitecturalOpMode() {
         robot.closeClaw()
     }
 
-    override fun build(manager: ArchitectureManager) {
-        manager.scheduleStream(autoScript {
+    override fun build() {
+        scheduleStream(autoScript {
             timeout(2000) {
                 parallel {
                     step(Streams.run({ robot.drive(0.5, 0.0, 0.0) }))

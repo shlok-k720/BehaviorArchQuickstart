@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.trees;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.rmsftc.bttree.NodeStatus;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -19,7 +18,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
  *   <li>Drive back and open the claw to score.</li>
  * </ol>
  * The tree root is a reactive selector (that is what
- * {@code manager.tree(...)} builds), so the sequence is its only child
+ * {@code tree(...)} builds), so the sequence is its only child
  * here. When the sequence finishes, the tree reports SUCCESS and the
  * OpMode idles until the match clock stops it.
  */
@@ -35,10 +34,10 @@ public class TreeAuto extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
-        manager.tree(b -> b
+    protected void build() {
+        tree(b -> b
                 .sequence("score routine", s -> s
-                        .node(new DriveForTimeNode("drive forward", manager.blackboard(), robot,
+                        .node(new DriveForTimeNode("drive forward", blackboard(), robot,
                                 0.5, 0, 0, 1.0))
                         // Run the intake until the 2 s timeout decorator ends it.
                         .waitMs("intake for 2s", 2000, w -> w
@@ -50,7 +49,7 @@ public class TreeAuto extends ArchitecturalOpMode {
                             robot.setIntakePower(0);
                             return NodeStatus.SUCCESS;
                         })
-                        .node(new DriveForTimeNode("drive back", manager.blackboard(), robot,
+                        .node(new DriveForTimeNode("drive back", blackboard(), robot,
                                 -0.5, 0, 0, 1.0))
                         .action("open claw", () -> {
                             robot.openClaw();

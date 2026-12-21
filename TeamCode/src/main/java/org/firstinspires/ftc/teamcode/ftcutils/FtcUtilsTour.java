@@ -26,6 +26,7 @@ public class FtcUtilsTour extends LinearOpMode {
             telemetry.addData("Config", "driveSpeed=%.2f fieldCentric=%s safeIntake=%.2f",
                     config.driveSpeed.get(), config.fieldCentric.get(), config.safeIntakePower.get());
             telemetry.addData("Units", TimingExample.unitDemo());
+            telemetry.addData("Typed units", UnitsExample.demo());
             telemetry.addData("MathUtils", MathExample.mathUtilsDemo());
             telemetry.addData("Statistics", MathExample.statisticsDemo());
             telemetry.addData("Matrix", MathExample.matrixDemo());

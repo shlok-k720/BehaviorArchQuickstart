@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.kotlin.fsm
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.rmsftc.fsm.State
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import com.rmsftc.utils.Clock
 import org.firstinspires.ftc.teamcode.robot.Robot
@@ -27,11 +26,11 @@ class FsmAutoKt : ArchitecturalOpMode() {
         robot.init(hardwareMap)
     }
 
-    override fun build(manager: ArchitectureManager) {
+    override fun build() {
         val timer = Clock.Helper(Clock.SYSTEM)
         var elapsed = 0.0
 
-        manager.stateMachine {
+        kDSLStateMachine { b -> with(b) {
             case(State.of(AutoState.DRIVE)) {
                 onStart { elapsed = 0.0; timer.update() }
                 onExecute {
@@ -63,7 +62,7 @@ class FsmAutoKt : ArchitecturalOpMode() {
             case(State.of(AutoState.DONE)) {
                 onStart { robot.stopAll() }
             }
-        }
+         }}
     }
 
     override fun onStop() {

@@ -1,9 +1,9 @@
 package org.firstinspires.ftc.teamcode.goap;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 import com.rmsftc.goap.agent.GoapAgent;
+import com.rmsftc.goap.agent.GoapAgentImpl;
 import com.rmsftc.goap.core.Fact;
 import com.rmsftc.goap.core.GoapAction;
 import com.rmsftc.goap.core.WorldState;
@@ -38,7 +38,7 @@ public class GoapAuto extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
+    protected void build() {
         GoapAction collect = GoapAction.named("collect")
                 .requires(HAS_BALL, false)
                 .effect(HAS_BALL, true)
@@ -69,13 +69,13 @@ public class GoapAuto extends ArchitecturalOpMode {
                 })
                 .build();
 
-        GoapAgent agent = new GoapAgent(
+        GoapAgent agent = new GoapAgentImpl(
                 () -> WorldState.empty()
                         .with(HAS_BALL, hasBall)
                         .with(SCORED, scored),
                 WorldState.empty().with(SCORED, 1),
                 Arrays.asList(collect, score));
-        manager.agent(agent);
+        agent(agent); // GoapAgent is the interface; GoapAgentImpl runs it
     }
 
     @Override

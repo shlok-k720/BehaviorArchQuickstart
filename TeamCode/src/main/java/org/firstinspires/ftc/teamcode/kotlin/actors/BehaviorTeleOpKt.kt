@@ -6,7 +6,6 @@ import com.rmsftc.actors.behavior.becomeStacked
 import com.rmsftc.actors.behavior.onMessage
 import com.rmsftc.actors.behavior.otherwise
 import com.rmsftc.actors.core.ActorRef
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.robot.Robot
 
@@ -27,7 +26,7 @@ class BehaviorTeleOpKt : ArchitecturalOpMode() {
         robot.init(hardwareMap)
     }
 
-    override fun build(manager: ArchitectureManager) {
+    override fun build() {
         intake = actor<IntakeMsg>("intake") {
             onMessage<IntakeMsg.Start> {
                 robot.setIntakePower(1.0)

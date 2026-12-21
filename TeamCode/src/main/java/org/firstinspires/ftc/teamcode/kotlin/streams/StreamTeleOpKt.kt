@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.rmsftc.cmd2.frp.Streams
 import com.rmsftc.cmd2.requirements.Subsystem
 import com.rmsftc.cmd2.trigger.Trigger
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.robot.Robot
 
@@ -27,7 +26,7 @@ class StreamTeleOpKt : ArchitecturalOpMode() {
         robot.closeClaw()
     }
 
-    override fun build(manager: ArchitectureManager) {
+    override fun build() {
         val driveStream = Streams.run({
             robot.drive(-gamepad1.left_stick_y.toDouble(),
                 gamepad1.left_stick_x.toDouble(), gamepad1.right_stick_x.toDouble())

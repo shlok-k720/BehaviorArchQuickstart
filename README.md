@@ -17,7 +17,11 @@ behavior:
 - **Actors** — parts of the robot that talk by sending messages.
 - **GOAP** — autos that plan their own steps and replan when things change.
 
-All of them run through one `ArchitectureManager` with one shared blackboard,
+All of them run through one `ArchitecturalOpMode` (BA v1.3.0: call the
+delegate methods — `tree(...)`, `commands(...)`, `schedule(...)`,
+`enableLogging(...)` — directly in `build()`; `ArchitectureManager` and
+`build(manager)` are deprecated) with one shared blackboard, which is
+cleared on every reset/init, so board values do not persist across OpModes,
 and they convert into each other: a command can run as a state-machine
 state, a tree can run as a command, and so on. This quickstart is based on
 the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
@@ -36,10 +40,10 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
    }
 
    dependencies {
-       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.1'
+       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.0'
        // The examples import FTCUtils directly, so it is declared
        // directly too, not just pulled in transitively.
-       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.1'
+       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.0'
        // FTCUtils' geometry classes extend Pedro types (compileOnly
        // there), so projects using them declare Pedro themselves.
        implementation 'com.pedropathing:core:3.0.2'
@@ -89,8 +93,9 @@ ways.
   **A** held runs the intake (`whileTrue`), **B** runs a score sequence
   (`onTrue`).
 - **`CommandAuto`** — a sequential routine built with
-  `manager.commands(...)`; timed drives use `race` against a wait.
-- **`DriveCommand`** — writing your own command by subclassing `Command`
+  `commands(...)`; timed drives use `race` against a wait.
+- **`DriveCommand`** — writing your own command by subclassing `CommandBase`
+  (`Command` is now the interface it implements)
   (`start` / `loop` / `isRunning` / `end`), with requirement tokens.
 
 ### `org.firstinspires.ftc.teamcode.fsm` — state machines
@@ -155,7 +160,7 @@ docs site.
 
 BehaviorArchitectures builds on [FTCUtils](https://github.com/shlok-k720/FTCUtils),
 and this project declares it directly in `TeamCode/build.gradle`
-(`com.github.shlok-k720.FTCUtils:ftc:v0.2.1`) because the examples import
+(`com.github.shlok-k720.FTCUtils:ftc:v0.3.0`) because the examples import
 it — so every FTCUtils feature is available in your OpModes too. This
 package tours it:
 
@@ -182,7 +187,7 @@ package tours it:
   formatting helpers).
 - **`LoggingExample`** — the full logging tour: typed log types
   (`LogType`, `BAType`), quiet by default with opt-in per type
-  (`manager.enableLogging(telemetry, BAType.TREES)`,
+  (`enableLogging(telemetry, BAType.TREES)`,
   `Logger.enableType(...)`), `LogSinks` for telemetry/logcat/file,
   and faults.
 - **`TelemetryLoggerExample`** — the telemetry display loggers
@@ -194,12 +199,25 @@ package tours it:
   view and browser control, commented Limelight/OpenCV camera pages
   and Tab/Split page-group examples). Open
   `http://<robot-ip>:20373/` while it runs.
-- **`MotorExExample`** — `MotorEx` + `PowerCache` (rate-limited
-  motors that skip unchanged hardware writes; replaces `SmartMotor`,
-  kept as a deprecated alias for one release), shared
-  `LimiterConfig`, and `MecanumDrive` raw-motor constructors.
-  (`SmartDriveTeleOp` still shows the older `SmartMotor` spelling
-  with robot- and field-centric driving.)
+- **`MotorExExample`** — `MotorEx` power/velocity/position modes
+  through the shared `Actuator` interface (FTCUtils v0.3.0):
+  shareable `MotorConfig` facts (ticks/rev, max velocity) vs each
+  motor's own `VelocityController` gains (PID + kS/kV/kA; no
+  VelocityConfig), typed `VelocityUnit.RPM` / `PositionUnit.REVOLUTION`
+  targets, `Direction`, position gravity feedforward, and
+  `MecanumDrive`. (`SmartDriveTeleOp` still shows the older
+  `SmartMotor` spelling with robot- and field-centric driving.)
+- **`ServoExExample`** — standard + continuous servos through the
+  same `Actuator` interface: angle range/degrees, typed position,
+  continuous-servo power/velocity, closed-loop position with an
+  external encoder.
+- **`UnitsExample`** — typed units: `AngleUnit.REVOLUTION`,
+  `PositionUnit`/`VelocityUnit` conversions, compound units
+  (angle / time = velocity), and typed `per(...)`/`times(...)`.
+- **`SwerveExample`** — four-module swerve (`SwerveDrive` +
+  `SwerveModule`, drive + steer actuators), robot/field-centric
+  driving, optimize, and X-lock. Needs `flDrive`/`flSteer`-style
+  hardware names; calibrate steer units/offset on your robot.
 - **`DaemonsExample`** — explicit `Daemons.register`/`Daemons.start`
   background work, and `Clock.getInstance()` (its dt is the daemon
   tick interval, about 5 ms, not your loop time).
@@ -212,11 +230,11 @@ Kotlin is set up in the Gradle files (Kotlin 2.3.20, `jvmTarget 1.8`).
 Not every Java example has a Kotlin twin; the ones that do live under
 `kotlin/`, named with a `Kt` suffix, and use the Kotlin DSLs:
 
-- **`kotlin.trees.TreeTeleOpKt`** — `manager.tree { ... }` with lambda
+- **`kotlin.trees.TreeTeleOpKt`** — `kDSLTree { b -> with(b) { ... } }` with lambda
   `action`/`condition` nodes.
-- **`kotlin.commands.CommandAutoKt`** — the `manager.commands { ... }`
+- **`kotlin.commands.CommandAutoKt`** — the `commandsDsl { b -> with(b) { ... } }`
   DSL (`runOnce`, `waitMs`, `race`, Java commands via `command(...)`).
-- **`kotlin.fsm.FsmAutoKt`** — the `manager.stateMachine { ... }` DSL
+- **`kotlin.fsm.FsmAutoKt`** — the `kDSLStateMachine { b -> with(b) { ... } }` DSL
   (`case { onStart / onExecute / transitionToNext() }`).
 - **`kotlin.streams.StreamTeleOpKt`** and **`kotlin.streams.StreamAutoKt`**
   — the stream TeleOp and auto, Kotlin syntax.
@@ -234,7 +252,10 @@ Not every Java example has a Kotlin twin; the ones that do live under
   units, `MathUtils`, `Statistics`, the shared Java config class).
 - **`kotlin.ftcutils.LoggingExampleKt`**,
   **`kotlin.ftcutils.DashboardTeleOpKt`**,
-  **`kotlin.ftcutils.MotorExExampleKt`**, and
+  **`kotlin.ftcutils.MotorExExampleKt`**,
+  **`kotlin.ftcutils.ServoExExampleKt`**,
+  **`kotlin.ftcutils.UnitsExampleKt`**,
+  **`kotlin.ftcutils.SwerveExampleKt`**, and
   **`kotlin.ftcutils.DaemonsExampleKt`** — Kotlin twins of the
   FTCUtils examples above.
 
@@ -257,8 +278,8 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.1'
-    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.2.1'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.0'
+    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.0'
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation 'com.pedropathing:core:3.0.2'
@@ -273,8 +294,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.2.1")
-    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.2.1")
+    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.0")
+    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.3.0")
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation("com.pedropathing:core:3.0.2")
@@ -294,8 +315,9 @@ public class MyAuto extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
-        // build trees, state machines, and commands here;
+    protected void build() {
+        // build trees, state machines, and commands here with the
+        // delegate methods (tree(...), commands(...), ...);
         // they start running on the first loop tick
     }
 
@@ -308,6 +330,29 @@ public class MyAuto extends ArchitecturalOpMode {
 
 Java and Kotlin are both fully supported: every builder has a Java-facing
 form (used throughout this quickstart) and a Kotlin DSL form.
+
+## What changed in BA v1.3.0 / FTCUtils v0.3.0
+
+- Interfaces dropped the `I` prefix: `ICommand` → `Command` (the old
+  `Command` base class is now `CommandBase`, the one you subclass),
+  `IScheduler` → `Scheduler`/`SchedulerImpl`, `IActorSystem` →
+  `ActorSystem`/`ActorSystemImpl`, `IMailbox` → `Mailbox`,
+  `IDataflowRuntime` → `DataflowRuntime`/`DataflowRuntimeImpl`,
+  `IGoapAgent` → `GoapAgent`/`GoapAgentImpl`, `IPlanner` → `Planner`.
+  Shared instances come from `getInstance()` (e.g.
+  `Scheduler.getInstance()`).
+- `ArchitectureManager` is deprecated: extend `ArchitecturalOpMode`,
+  override no-arg `build()`, and call its delegates directly. The
+  blackboard is cleared on invalidate/reset/init, and a double-tick
+  guard makes a second `tickAll()` in one loop a no-op — do not tick
+  by hand inside `onLoop()`.
+- FTCUtils actuators: `MotorEx`/`ServoEx` implement `Actuator`
+  (power/velocity/position, typed units, `Direction`, clamped
+  position targets, gravity feedforward). `MotorConfig` +
+  `VelocityController` replace VelocityConfig. Typed/compound units
+  gained `REVOLUTION`; `MecanumDrive`/`SwerveDrive` take actuators,
+  and `Controller` gained the Pedro forms `evaluate(error)` and
+  `evaluateWithVelocity(target, error, velocity)`.
 
 ## Which architecture when?
 

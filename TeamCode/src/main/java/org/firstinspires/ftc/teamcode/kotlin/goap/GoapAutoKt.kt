@@ -1,9 +1,8 @@
 package org.firstinspires.ftc.teamcode.kotlin.goap
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
-import com.rmsftc.goap.agent.GoapAgent
+import com.rmsftc.goap.agent.GoapAgentImpl
 import com.rmsftc.goap.core.Fact
 import com.rmsftc.goap.core.GoapAction
 import com.rmsftc.goap.core.WorldState
@@ -31,7 +30,7 @@ class GoapAutoKt : ArchitecturalOpMode() {
         robot.closeClaw()
     }
 
-    override fun build(manager: ArchitectureManager) {
+    override fun build() {
         val collect = GoapAction.named("collect")
             .requires(HAS_BALL, false)
             .effect(HAS_BALL, true)
@@ -61,7 +60,7 @@ class GoapAutoKt : ArchitecturalOpMode() {
             }
             .build()
 
-        manager.agent(GoapAgent(
+        agent(GoapAgentImpl(
             { WorldState.empty().with(HAS_BALL, hasBall).with(SCORED, scored) },
             WorldState.empty().with(SCORED, 1),
             listOf(collect, score)))

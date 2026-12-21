@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.rmsftc.actors.core.Actor
 import com.rmsftc.actors.core.ActorRef
 import com.rmsftc.actors.core.Actors
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.robot.Robot
 
@@ -36,8 +35,8 @@ class ActorTeleOpKt : ArchitecturalOpMode() {
         })
     }
 
-    override fun build(manager: ArchitectureManager) {
-        // Actors are ticked by the manager; nothing to schedule.
+    override fun build() {
+        // Actors are ticked by ArchitecturalOpMode; nothing to schedule.
     }
 
     override fun onLoop() {

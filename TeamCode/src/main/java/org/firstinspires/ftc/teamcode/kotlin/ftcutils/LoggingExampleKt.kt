@@ -1,8 +1,7 @@
 package org.firstinspires.ftc.teamcode.kotlin.ftcutils
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
+import com.rmsftc.ftc.ArchitecturalOpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.BAFault
 import com.rmsftc.ftc.BAType
 import com.rmsftc.ftc.Faults
@@ -28,9 +27,9 @@ import java.util.concurrent.atomic.AtomicInteger
  *   reach the sinks until you opt a type in with
  *   `Logger.enableType(...)` (or `disableType`, `setEnabledTypes`,
  *   `enableAllTypes`).
- * - **One-call setup:** `manager.enableLogging(telemetry)` is
+ * - **One-call setup:** `enableLogging(telemetry)` is
  *   quiet; naming types — `enableLogging(telemetry, BAType.TREES)` —
- *   also opts those modules' DEBUG/INFO in. `manager.wireLogging()`
+ *   also opts those modules' DEBUG/INFO in. `wireLogging()`
  *   connects every module with all types on and adds no sink.
  * - **Ready-made sinks:** [LogSinks] `telemetry(...)`, `logcat()`,
  *   and `file()` — a [FileLogSystem] appending to
@@ -61,7 +60,7 @@ import java.util.concurrent.atomic.AtomicInteger
  *
  */
 @TeleOp(name = "Kotlin FTCUtils: Logging", group = "BehaviorArchitectures")
-class LoggingExampleKt : LinearOpMode() {
+class LoggingExampleKt : ArchitecturalOpMode() {
 
     /** Your own log types: an enum implementing [LogType]. */
     enum class MyType : LogType {
@@ -71,22 +70,29 @@ class LoggingExampleKt : LinearOpMode() {
     }
 
     private val robot = Robot()
-    private val manager = ArchitectureManager()
+    // Sinks/state set up in build(), read in onLoop(), closed in onStop().
+    private val eventCount = AtomicInteger()
+    private lateinit var countingSink: com.rmsftc.utils.logger.LogSystem
+    private lateinit var telemetrySink: com.rmsftc.utils.logger.LogSystem
+    private var fileLog: FileLogSystem? = null
+    private var valueLog: CsvValueLogSystem? = null
 
-    override fun runOpMode() {
+    override fun onInit() {
         robot.init(hardwareMap)
+    }
+
+    override fun build() {
 
         // Core bus with a counting sink (a LogSystem is just a lambda).
-        val eventCount = AtomicInteger()
-        val countingSink = com.rmsftc.utils.logger.LogSystem { _, _, _ ->
+        countingSink = com.rmsftc.utils.logger.LogSystem { _, _, _ ->
             eventCount.incrementAndGet()
         }
         Logger.attachLogger(countingSink)
 
         // Quiet by default, with tree events opted in. For fully
         // quiet (WARN/ERROR + untagged only), drop the type:
-        // manager.enableLogging(telemetry)
-        val telemetrySink = manager.enableLogging(telemetry, BAType.TREES)
+        // enableLogging(telemetry)
+        telemetrySink = enableLogging(telemetry, BAType.TREES)
 
         // Full history: Android logcat, and a file on the Control Hub.
         Logger.attachLogger(LogSinks.logcat())
@@ -96,7 +102,7 @@ class LoggingExampleKt : LinearOpMode() {
         // throws. FTCUtils' equivalent is LogSinks.file() (appends
         // to /sdcard/FIRST/ftcutils.log; attach it yourself, and it
         // throws IOException). Use one or the other, not both.
-        val fileLog: FileLogSystem? = manager.enableFileLogging("LoggingExampleKt")
+        fileLog = enableFileLogging("LoggingExampleKt")
 
         // Your own events: untagged is UTILITY, always shown.
         Logger.log("MyRobot", "custom caption, custom data")
@@ -129,7 +135,6 @@ class LoggingExampleKt : LinearOpMode() {
         // Numeric values to a CSV file: one per OpMode run in
         // /sdcard/FIRST/logs. asyncQueueCapacity writes off the
         // OpMode thread; maxFiles keeps only the newest 20 CSVs.
-        var valueLog: CsvValueLogSystem? = null
         try {
             valueLog = LogSinks.sessionValueFile(
                 hardwareMap, "LoggingExampleKt",
@@ -142,39 +147,44 @@ class LoggingExampleKt : LinearOpMode() {
         }
         Logger.logValue("busEventsAtInit", eventCount.get().toDouble())
 
-        waitForStart()
-        while (opModeIsActive()) {
-            manager.tickAll()
+    }
 
-            // Faults: your own (all of them) and BA's typed ones.
-            LogSinks.faultSummary(telemetry)
-            telemetry.addData("BA faults", Faults.telemetryLine())
-            telemetry.addData(
-                "Loop overruns",
-                Faults.count(BAFault.LOOP_OVERRUN).toString() +
-                    if (Faults.isActive(BAFault.LOOP_OVERRUN)) " (active)" else ""
+    override fun onLoop() {
+        // The base class ticks everything before onLoop and
+        // updates telemetry after it; do not tickAll() again
+        // (the double-tick guard would skip it anyway).
+
+        // Faults: your own (all of them) and BA's typed ones.
+        LogSinks.faultSummary(telemetry)
+        telemetry.addData("BA faults", Faults.telemetryLine())
+        telemetry.addData(
+            "Loop overruns",
+            Faults.count(BAFault.LOOP_OVERRUN).toString() +
+                if (Faults.isActive(BAFault.LOOP_OVERRUN)) " (active)" else ""
+        )
+
+        // Values: one sample, several at once, a throttled one,
+        // and a typed one (recorded only while SHOOTER is on).
+        Logger.logValue("busEvents", eventCount.get().toDouble())
+        Logger.logValues(
+            mapOf<String, Double>(
+                "leftStickY" to -gamepad1.left_stick_y.toDouble(),
+                "rightStickX" to gamepad1.right_stick_x.toDouble()
             )
+        )
+        Logger.logValueEvery(
+            "sticks", 100, "leftStickYThrottled",
+            -gamepad1.left_stick_y.toDouble()
+        )
+        Logger.logValue(MyType.SHOOTER, "shooterTrim", 0.0)
 
-            // Values: one sample, several at once, a throttled one,
-            // and a typed one (recorded only while SHOOTER is on).
-            Logger.logValue("busEvents", eventCount.get().toDouble())
-            Logger.logValues(
-                mapOf<String, Double>(
-                    "leftStickY" to -gamepad1.left_stick_y.toDouble(),
-                    "rightStickX" to gamepad1.right_stick_x.toDouble()
-                )
-            )
-            Logger.logValueEvery(
-                "sticks", 100, "leftStickYThrottled",
-                -gamepad1.left_stick_y.toDouble()
-            )
-            Logger.logValue(MyType.SHOOTER, "shooterTrim", 0.0)
+        telemetry.addData("Bus events seen", eventCount.get())
+    }
 
-            telemetry.addData("Bus events seen", eventCount.get())
-            telemetry.update()
-        }
-
+    override fun onStop() {
         // Clean up: detach sinks so the next OpMode starts quiet.
+        // The base class already invalidated everything and cleared
+        // the blackboard before onStop.
         Logger.removeLogger(countingSink)
         Logger.removeLogger(telemetrySink)
         fileLog?.let {
@@ -187,7 +197,6 @@ class LoggingExampleKt : LinearOpMode() {
         }
         Logger.flush() // drain any async text/value writers
         Logger.reset() // also restores quiet type defaults, forgets faults
-        manager.invalidateAll()
         robot.stopAll()
     }
 }

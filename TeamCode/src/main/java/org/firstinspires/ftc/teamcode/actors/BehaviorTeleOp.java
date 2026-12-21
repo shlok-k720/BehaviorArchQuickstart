@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.rmsftc.actors.core.ActorRef;
 import com.rmsftc.actors.behavior.Behavior;
 import com.rmsftc.actors.core.Actors;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -31,7 +30,7 @@ public class BehaviorTeleOp extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
+    protected void build() {
         intake = Actors.spawn("intake", b -> b
                 .on(IntakeMsg.Start.class, (ctx, msg) -> {
                     robot.setIntakePower(1.0);

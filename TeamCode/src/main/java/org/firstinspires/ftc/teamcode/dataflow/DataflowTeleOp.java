@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.rmsftc.dataflow.BooleanNode;
 import com.rmsftc.dataflow.DoubleNode;
 import com.rmsftc.dataflow.Nodes;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -13,7 +12,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
  * Dataflow example (new in v1.0.0): values wired through math.
  *
  * <p>The left stick is smoothed with a low-pass filter, shaped with a
- * square curve for fine control, and deadbanded. The manager ticks
+ * square curve for fine control, and deadbanded. ArchitecturalOpMode ticks
  * dataflow every loop; nodes only compute when read.
  */
 @TeleOp(name = "Dataflow: TeleOp", group = "BehaviorArchitectures")
@@ -35,7 +34,7 @@ public class DataflowTeleOp extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
+    protected void build() {
         // Nothing to schedule: the graph is read in onLoop().
     }
 

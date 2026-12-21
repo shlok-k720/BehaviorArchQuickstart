@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.fsm;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.rmsftc.fsm.Case;
 import com.rmsftc.fsm.State;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 import com.rmsftc.utils.Clock;
 
@@ -42,8 +41,8 @@ public class FsmTeleOp extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
-        manager.stateMachine(b -> b
+    protected void build() {
+        stateMachine(b -> b
                 .initial(State.of(TeleState.IDLE))
                 .addCase(new IdleCase(robot,
                         () -> -gamepad1.left_stick_y,
@@ -61,7 +60,7 @@ public class FsmTeleOp extends ArchitecturalOpMode {
 
     @Override
     protected void onLoop() {
-        telemetry.addData("State", manager.machines().get(0).getCurrentState().name());
+        telemetry.addData("State", machines().get(0).getCurrentState().name());
     }
 
     @Override

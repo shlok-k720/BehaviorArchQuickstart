@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.trees;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.rmsftc.bttree.NodeStatus;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -32,8 +31,8 @@ public class TreeTeleOp extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
-        manager.tree(b -> b
+    protected void build() {
+        tree(b -> b
                 // Child 1: intake while A is held.
                 .sequence("intake while A", s -> s
                         .condition("A pressed", () -> gamepad1.a)

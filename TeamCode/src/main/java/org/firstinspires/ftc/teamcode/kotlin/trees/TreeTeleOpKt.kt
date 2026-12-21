@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.kotlin.trees
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.rmsftc.bttree.NodeStatus
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.robot.Robot
 
@@ -11,7 +10,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot
  *
  * Same structure as the Java `TreeTeleOp` — a selector whose first child
  * is a panic sequence and whose fallback is gamepad drive — but built
- * with `manager.tree { ... }` and lambda `action`/`condition` nodes
+ * with `kDSLTree { b -> with(b) { ... } }` and lambda `action`/`condition` nodes
  * instead of builder calls and node subclasses. Custom node classes
  * (like the Java `DriveForTimeNode`) work here too via `node(...)`.
  */
@@ -24,8 +23,8 @@ class TreeTeleOpKt : ArchitecturalOpMode() {
         robot.init(hardwareMap)
     }
 
-    override fun build(manager: ArchitectureManager) {
-        manager.tree {
+    override fun build() {
+        kDSLTree { b -> with(b) {
             // Panic: if Y is held, stop everything and do nothing else.
             sequence("panic") {
                 condition("y held") { gamepad1.y }
@@ -44,7 +43,7 @@ class TreeTeleOpKt : ArchitecturalOpMode() {
                 if (gamepad1.a) robot.setIntakePower(1.0) else robot.setIntakePower(0.0)
                 NodeStatus.RUNNING
             })
-        }
+         }}
     }
 
     override fun onStop() {

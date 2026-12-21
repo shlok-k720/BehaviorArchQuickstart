@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.dsl;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.rmsftc.cmd2.dsl.AutoScript;
 import com.rmsftc.cmd2.frp.Streams;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -26,8 +25,8 @@ public class DslAuto extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
-        manager.scheduleStream(AutoScript.script(script -> script
+    protected void build() {
+        scheduleStream(AutoScript.script(script -> script
                 // Drive forward while intaking, at most 2 seconds.
                 .timeout(2000, block -> block.parallel(inner -> inner
                         .step(Streams.run(() -> robot.drive(0.5, 0, 0)))

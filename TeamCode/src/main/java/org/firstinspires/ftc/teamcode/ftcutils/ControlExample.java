@@ -58,6 +58,14 @@ public final class ControlExample {
         Controller pidf = shooterPidf();
         double power = pidf.evaluate(3000.0, 2800.0); // target 3000 RPM, at 2800
 
+        // Pedro Pathing forms: evaluate(error) is calculate(error)
+        // (feedforward contributes only kS there — no target to scale),
+        // and evaluateWithVelocity(target, error, velocity) is
+        // calculate(target, error, velocity): note the second argument
+        // is the ERROR, not the measured input.
+        double errorOnly = pidf.evaluate(200.0);
+        double pedro = pidf.evaluateWithVelocity(3000.0, 200.0, 2800.0);
+
         Limiter limiter = driveLimiter();
         double first = limiter.limit(1.0, 0.02);  // one 20 ms step toward 1.0
         double second = limiter.limit(1.0, 0.02);

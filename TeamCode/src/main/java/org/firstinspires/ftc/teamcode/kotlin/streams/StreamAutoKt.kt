@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.kotlin.streams
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.rmsftc.cmd2.frp.Streams
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.robot.Robot
 
@@ -17,8 +16,8 @@ class StreamAutoKt : ArchitecturalOpMode() {
         robot.closeClaw()
     }
 
-    override fun build(manager: ArchitectureManager) {
-        manager.scheduleStream(Streams.sequence(
+    override fun build() {
+        scheduleStream(Streams.sequence(
             Streams.parallel(
                 Streams.run({ robot.drive(0.5, 0.0, 0.0) }),
                 Streams.startEnd({ robot.setIntakePower(1.0) }, { robot.setIntakePower(0.0) }))

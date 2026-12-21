@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.rmsftc.actors.core.Actor;
 import com.rmsftc.actors.core.ActorRef;
 import com.rmsftc.actors.core.Actors;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -14,7 +13,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
  *
  * <p>Nobody calls the intake directly. Buttons send it messages
  * ("run at this power", "stop"), and the actor handles them one at a
- * time, in order. The manager ticks actors every loop.
+ * time, in order. ArchitecturalOpMode ticks actors every loop.
  */
 @TeleOp(name = "Actors: TeleOp", group = "BehaviorArchitectures")
 public class ActorTeleOp extends ArchitecturalOpMode {
@@ -51,8 +50,8 @@ public class ActorTeleOp extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
-        // Actors are ticked by the manager; nothing to schedule.
+    protected void build() {
+        // Actors are ticked by ArchitecturalOpMode; nothing to schedule.
     }
 
     @Override

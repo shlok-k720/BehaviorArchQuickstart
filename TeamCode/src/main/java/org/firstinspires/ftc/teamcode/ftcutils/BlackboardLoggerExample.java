@@ -15,7 +15,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
  *
  * <p><b>Blackboard</b> — typed shared values with change callbacks. Note
  * the lookup keys are boxed types ({@code Double.class}, not
- * {@code double.class}); the architecture manager's blackboard is the
+ * {@code double.class}); the OpMode's blackboard() is the
  * same class, so anything stored here is visible to trees, commands,
  * and cases.
  *

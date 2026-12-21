@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.actors;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.rmsftc.actors.core.Actors;
 import com.rmsftc.actors.supervision.Supervisor;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -32,7 +31,7 @@ public class SupervisorTeleOp extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
+    protected void build() {
         supervisor = Supervisor.create("robot");
         supervisor.supervise("intake", b -> b
                 .on(Msg.Run.class, (ctx, msg) -> robot.setIntakePower(msg.power))

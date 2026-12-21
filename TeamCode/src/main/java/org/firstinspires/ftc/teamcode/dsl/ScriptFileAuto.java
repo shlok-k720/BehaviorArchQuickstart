@@ -6,7 +6,6 @@ import com.rmsftc.cmd2.dsl.TextScript;
 import com.rmsftc.cmd2.dsl.VerbRegistry;
 import com.rmsftc.cmd2.frp.Stream;
 import com.rmsftc.cmd2.frp.Streams;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -42,7 +41,7 @@ public class ScriptFileAuto extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
+    protected void build() {
         VerbRegistry verbs = new VerbRegistry()
                 .register("drive", args -> driveFor(Long.parseLong(args[0]), 0.5))
                 .register("score", args -> Streams.sequence(
@@ -59,7 +58,7 @@ public class ScriptFileAuto extends ArchitecturalOpMode {
                 telemetry.addData("script problems", problems);
                 return;
             }
-            manager.scheduleStream(TextScript.parse(verbs, syntax, text));
+            scheduleStream(TextScript.parse(verbs, syntax, text));
         } catch (Exception e) {
             telemetry.addData("script", "could not load: " + e.getMessage());
         }

@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.commands;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.rmsftc.cmd1.cmd.Commands;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 import com.rmsftc.ftc.CommandsBuilder;
 
@@ -13,7 +12,7 @@ import java.util.function.Consumer;
 /**
  * Command-based autonomous example.
  *
- * <p>{@code manager.commands(...)} builds a sequential command from the
+ * <p>{@code commands(...)} builds a sequential command from the
  * builder steps and schedules it immediately; it starts running on the
  * first loop tick after start:
  * <ol>
@@ -39,9 +38,9 @@ public class CommandAuto extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
+    protected void build() {
         // The cast picks the Java (Consumer) overload over the Kotlin DSL one.
-        manager.commands((Consumer<CommandsBuilder>) b -> b
+        commands((Consumer<CommandsBuilder>) b -> b
                 // Drive forward 1 s.
                 .race((Consumer<CommandsBuilder>) r -> r
                         .command(new DriveCommand(robot, () -> 0.5, () -> 0, () -> 0))

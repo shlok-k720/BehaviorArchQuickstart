@@ -5,7 +5,6 @@ import com.rmsftc.cmd2.frp.Stream;
 import com.rmsftc.cmd2.frp.Streams;
 import com.rmsftc.cmd2.requirements.Subsystem;
 import com.rmsftc.cmd2.trigger.Trigger;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -33,7 +32,7 @@ public class StreamTeleOp extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
+    protected void build() {
         // Default drive stream: starts on its own, runs until interrupted.
         Stream<Boolean> driveStream = Streams.run(() -> robot.drive(
                 -gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x))

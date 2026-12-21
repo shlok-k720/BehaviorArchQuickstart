@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.streams;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.rmsftc.cmd2.frp.Stream;
 import com.rmsftc.cmd2.frp.Streams;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -25,14 +24,14 @@ public class SubscribeTeleOp extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
+    protected void build() {
         Stream<Boolean> triggerPressed = Streams
                 .source(() -> gamepad1.right_trigger > 0.5);
         triggerPressed.subscribe(() -> Streams.runOnce(() -> {
             if (gamepad1.right_trigger > 0.5) robot.openClaw();
             else robot.closeClaw();
         }));
-        manager.scheduleStream(triggerPressed);
+        scheduleStream(triggerPressed);
     }
 
     @Override

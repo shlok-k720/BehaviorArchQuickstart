@@ -5,7 +5,6 @@ import com.rmsftc.bttree.NodeStatus
 import com.rmsftc.cmd1.cmd.Commands
 import com.rmsftc.fsm.State
 import com.rmsftc.ftc.ArchitectureConverter
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import com.rmsftc.ftc.Trees
 import org.firstinspires.ftc.teamcode.fsm.DriveCase
@@ -37,7 +36,7 @@ class MixedAutoKt : ArchitecturalOpMode() {
         robot.closeClaw()
     }
 
-    override fun build(manager: ArchitectureManager) {
+    override fun build() {
         // A command sequence, running as an FSM state.
         val intakeCommand = Commands.sequence(
             Commands.runOnce({ robot.setIntakePower(1.0) }, Robot.INTAKE),
@@ -46,7 +45,7 @@ class MixedAutoKt : ArchitecturalOpMode() {
         )
 
         // A behavior tree, running as an FSM state.
-        val scoreTree = Trees.KotlinBuilder.rootTree(manager.blackboard()) {
+        val scoreTree = Trees.KotlinBuilder.rootTree(blackboard()) {
             sequence("score") {
                 action("open claw", tick = {
                     robot.openClaw()
@@ -59,7 +58,7 @@ class MixedAutoKt : ArchitecturalOpMode() {
             }
         }
 
-        manager.stateMachine {
+        kDSLStateMachine { b -> with(b) {
             initial(State.of(MixedState.DRIVE_FWD))
             add(DriveCase(State.of(MixedState.DRIVE_FWD), robot, 0.5, 0.0, 0.0, 1.0))
             add(ArchitectureConverter.toCase(intakeCommand, State.of(MixedState.INTAKE)))
@@ -67,7 +66,7 @@ class MixedAutoKt : ArchitecturalOpMode() {
             case(State.of(MixedState.DONE)) {
                 onStart { robot.stopAll() }
             }
-        }
+         }}
     }
 
     override fun onStop() {

@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.rmsftc.dataflow.BooleanNode
 import com.rmsftc.dataflow.DoubleNode
 import com.rmsftc.dataflow.Nodes
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.robot.Robot
 import kotlin.math.abs
@@ -30,7 +29,7 @@ class DataflowTeleOpKt : ArchitecturalOpMode() {
         intakeOn = Nodes.booleanSource { gamepad1.a }.debounce(50)
     }
 
-    override fun build(manager: ArchitectureManager) {
+    override fun build() {
         // Nothing to schedule: the graph is read in onLoop().
     }
 

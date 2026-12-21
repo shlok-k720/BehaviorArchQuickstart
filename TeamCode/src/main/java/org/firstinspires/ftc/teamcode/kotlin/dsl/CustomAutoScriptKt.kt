@@ -5,7 +5,6 @@ import com.rmsftc.cmd2.dsl.TextScript
 import com.rmsftc.cmd2.dsl.VerbRegistry
 import com.rmsftc.cmd2.frp.Stream
 import com.rmsftc.cmd2.frp.Streams
-import com.rmsftc.ftc.ArchitectureManager
 import com.rmsftc.ftc.ArchitecturalOpMode
 import org.firstinspires.ftc.teamcode.robot.Robot
 
@@ -37,7 +36,7 @@ class CustomAutoScriptKt : ArchitecturalOpMode() {
         robot.closeClaw()
     }
 
-    override fun build(manager: ArchitectureManager) {
+    override fun build() {
         val verbs = VerbRegistry()
             .register("drive") { args -> driveFor(args[0].toLong(), 0.5) }
             .register("intake") { args -> intakeFor(args[0].toLong()) }
@@ -51,7 +50,7 @@ class CustomAutoScriptKt : ArchitecturalOpMode() {
             wait 300
         """.trimIndent()
 
-        manager.scheduleStream(TextScript.parse(verbs, autoText))
+        scheduleStream(TextScript.parse(verbs, autoText))
     }
 
     override fun onStop() {

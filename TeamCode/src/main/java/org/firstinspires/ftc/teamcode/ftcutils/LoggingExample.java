@@ -1,10 +1,9 @@
 package org.firstinspires.ftc.teamcode.ftcutils;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.rmsftc.bttree.Captions;
 import com.rmsftc.bttree.NodeStatus;
-import com.rmsftc.ftc.ArchitectureManager;
+import com.rmsftc.ftc.ArchitecturalOpMode;
 import com.rmsftc.ftc.BAFault;
 import com.rmsftc.ftc.BAType;
 import com.rmsftc.ftc.Faults;
@@ -73,9 +72,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * {@code setEnabledTypes}, {@code enableAllTypes}).
  * BehaviorArchitectures' types are {@link BAType} (CMD1, CMD2, FSM,
  * TREES, DATAFLOW, ACTORS, GOAP, DSL, FTC):
- * {@code manager.enableLogging(telemetry)} is the quiet one-call
- * setup, {@code manager.enableLogging(telemetry, BAType.TREES)}
- * also opts tree events in, and {@code manager.wireLogging()}
+ * {@code enableLogging(telemetry)} is the quiet one-call
+ * setup, {@code enableLogging(telemetry, BAType.TREES)}
+ * also opts tree events in, and {@code wireLogging()}
  * connects every module with all types on.
  *
  *
@@ -114,7 +113,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * one sample per interval.
  */
 @TeleOp(name = "FTCUtils: Logging", group = "BehaviorArchitectures")
-public class LoggingExample extends LinearOpMode {
+public class LoggingExample extends ArchitecturalOpMode {
 
     /** Your own log types: an enum implementing {@link LogType}. */
     public enum MyType implements LogType {
@@ -127,26 +126,35 @@ public class LoggingExample extends LinearOpMode {
     }
 
     private final Robot robot = new Robot();
-    private final ArchitectureManager manager = new ArchitectureManager();
+    // Sinks/state set up in build(), read in onLoop(), closed in onStop().
+    private final AtomicInteger eventCount = new AtomicInteger();
+    private LogSystem countingSink;
+    private LogSystem telemetrySink;
+    private FileLogSystem fileLog;
+    private CsvValueLogSystem valueLog;
+    private StringTelemetryLogger collected;
+    private HtmlTelemetryLogger htmlCollected;
 
     @Override
-    public void runOpMode() {
+    protected void onInit() {
         robot.init(hardwareMap);
+    }
+
+    @Override
+    protected void build() {
 
         // --- 1+2: core bus, quiet by default, with sinks ---
-        AtomicInteger eventCount = new AtomicInteger();
-        LogSystem countingSink = (caption, data, timestampMs) -> eventCount.incrementAndGet();
+        countingSink = (caption, data, timestampMs) -> eventCount.incrementAndGet();
         Logger.attachLogger(countingSink);
         // One-call setup, quiet by default: telemetry gets WARN/ERROR
         // from every module plus untagged (UTILITY) messages. Naming
         // BAType.TREES also opts this example's tree events in.
-        // For fully quiet, drop the type: manager.enableLogging(telemetry);
-        LogSystem telemetrySink = manager.enableLogging(telemetry, BAType.TREES);
+        // For fully quiet, drop the type: enableLogging(telemetry);
+        telemetrySink = enableLogging(telemetry, BAType.TREES);
         // Ready-made sinks for the full history: Android logcat, and a
         // file on the Control Hub (default /sdcard/FIRST/ftcutils.log,
         // appended each run; read it after the match).
         Logger.attachLogger(LogSinks.logcat());
-        FileLogSystem fileLog = null;
         try {
             fileLog = LogSinks.file();
             Logger.attachLogger(fileLog);
@@ -154,7 +162,7 @@ public class LoggingExample extends LinearOpMode {
             telemetry.addData("Log file", "could not open: " + e.getMessage());
         }
         // BehaviorArchitectures' one-call version of the file sink:
-        // manager.enableFileLogging("LoggingExample") attaches a
+        // enableFileLogging("LoggingExample") attaches a
         // per-run file under /sdcard/FIRST itself and returns it
         // (null, with a WARN logged, if it cannot open — it never
         // throws). Use it instead of LogSinks.file() above, not as
@@ -162,7 +170,7 @@ public class LoggingExample extends LinearOpMode {
         // returned sink at stop, same as fileLog below.
 
         // A tiny tree so real NODE_* caption events flow through the bus.
-        manager.tree(t -> t
+        tree(t -> t
                 .sequence("demo", s -> s
                         .action("drive", () -> {
                             robot.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
@@ -187,7 +195,7 @@ public class LoggingExample extends LinearOpMode {
         Logger.disableType(BAType.CMD2);
         // Logger.setEnabledTypes(LogType.UTILITY, BAType.TREES); // exactly these
         // Logger.enableAllTypes(); // everything, including unseen types
-        // manager.wireLogging() would connect every module with all
+        // wireLogging() would connect every module with all
         // types on (no telemetry sink added); enableLogging above
         // already wired the modules, so do not call both.
 
@@ -196,7 +204,7 @@ public class LoggingExample extends LinearOpMode {
         Logger.enableType(MyType.SHOOTER);
 
         // --- 3: telemetry-module loggers ---
-        StringTelemetryLogger collected = new StringTelemetryLogger();
+        collected = new StringTelemetryLogger();
         com.rmsftc.utils.telemetry.TelemetryLogger fanOut =
                 MultipleTelemetryLogger.of(new SystemTelemetryLogger(), collected);
         fanOut.log("hello from MultipleTelemetryLogger");
@@ -206,7 +214,7 @@ public class LoggingExample extends LinearOpMode {
         FtcTelemetryLogger telemetryLogger = new FtcTelemetryLogger(telemetry);
         telemetryLogger.logBold("LoggingExample ready");
         telemetryLogger.logHTML(Html.list("core bus", "telemetry loggers", "HTML"));
-        HtmlTelemetryLogger htmlCollected = new HtmlTelemetryLogger();
+        htmlCollected = new HtmlTelemetryLogger();
         htmlCollected.logHTML(Html.line(Html.bold("collected HTML")));
 
         // --- 5: faults ---
@@ -227,7 +235,6 @@ public class LoggingExample extends LinearOpMode {
         // 2026-12-15_213704_LoggingExample.csv. asyncQueueCapacity
         // writes off the OpMode thread (values arrive at loop rate);
         // maxFiles keeps only the newest 20 CSVs there.
-        CsvValueLogSystem valueLog = null;
         try {
             valueLog = LogSinks.sessionValueFile(hardwareMap, "LoggingExample",
                     new File(FileLogSystem.DEFAULT_DIRECTORY),
@@ -238,36 +245,44 @@ public class LoggingExample extends LinearOpMode {
         }
         Logger.logValue("busEventsAtInit", eventCount.get());
 
-        waitForStart();
-        while (opModeIsActive()) {
-            manager.tickAll(); // tree events log through the bus each tick
+    }
 
-            // Faults: your own (all of them) and BA's typed ones.
-            LogSinks.faultSummary(telemetry); // = addData("Faults", Logger.faults().summary())
-            telemetry.addData("BA faults", Faults.telemetryLine());
-            telemetry.addData("Loop overruns",
-                    Faults.count(BAFault.LOOP_OVERRUN)
-                            + (Faults.isActive(BAFault.LOOP_OVERRUN) ? " (active)" : ""));
+    @Override
+    protected void onLoop() {
+        // The base class ticks the tree (tree events log through
+        // the bus each tick) before onLoop, and updates telemetry
+        // after it. Do not tickAll() again here: the double-tick
+        // guard would skip the second tick anyway.
 
-            // Values: one sample, several at once, and a throttled one.
-            Logger.logValue("busEvents", eventCount.get());
-            Map<String, Double> sticks = new LinkedHashMap<>();
-            sticks.put("leftStickY", (double) -gamepad1.left_stick_y);
-            sticks.put("rightStickX", (double) gamepad1.right_stick_x);
-            Logger.logValues(sticks);
-            Logger.logValueEvery("sticks", 100, "leftStickYThrottled",
-                    -gamepad1.left_stick_y);
-            // Typed value: recorded only while MyType.SHOOTER is
-            // enabled (it was enabled above).
-            Logger.logValue(MyType.SHOOTER, "shooterTrim", 0.0);
+        // Faults: your own (all of them) and BA's typed ones.
+        LogSinks.faultSummary(telemetry); // = addData("Faults", Logger.faults().summary())
+        telemetry.addData("BA faults", Faults.telemetryLine());
+        telemetry.addData("Loop overruns",
+                Faults.count(BAFault.LOOP_OVERRUN)
+                        + (Faults.isActive(BAFault.LOOP_OVERRUN) ? " (active)" : ""));
 
-            telemetry.addData("Bus events seen", eventCount.get());
-            telemetry.addData("StringTelemetryLogger lines", collected.getLines().size());
-            telemetry.addData("HtmlTelemetryLogger output", htmlCollected.toString());
-            telemetry.update();
-        }
+        // Values: one sample, several at once, and a throttled one.
+        Logger.logValue("busEvents", eventCount.get());
+        Map<String, Double> sticks = new LinkedHashMap<>();
+        sticks.put("leftStickY", (double) -gamepad1.left_stick_y);
+        sticks.put("rightStickX", (double) gamepad1.right_stick_x);
+        Logger.logValues(sticks);
+        Logger.logValueEvery("sticks", 100, "leftStickYThrottled",
+                -gamepad1.left_stick_y);
+        // Typed value: recorded only while MyType.SHOOTER is
+        // enabled (it was enabled above).
+        Logger.logValue(MyType.SHOOTER, "shooterTrim", 0.0);
 
+        telemetry.addData("Bus events seen", eventCount.get());
+        telemetry.addData("StringTelemetryLogger lines", collected.getLines().size());
+        telemetry.addData("HtmlTelemetryLogger output", htmlCollected.toString());
+    }
+
+    @Override
+    protected void onStop() {
         // Clean up: detach sinks so the next OpMode starts quiet.
+        // The base class already invalidated trees/commands and
+        // cleared the blackboard before onStop.
         Logger.removeLogger(countingSink);
         Logger.removeLogger(telemetrySink);
         if (fileLog != null) {
@@ -280,7 +295,6 @@ public class LoggingExample extends LinearOpMode {
         }
         Logger.flush(); // drain any async text/value writers
         Logger.reset(); // also restores quiet type defaults, forgets faults
-        manager.invalidateAll();
         robot.stopAll();
     }
 }

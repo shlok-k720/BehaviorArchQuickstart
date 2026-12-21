@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.streams;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.rmsftc.cmd2.frp.Streams;
-import com.rmsftc.ftc.ArchitectureManager;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -23,8 +22,8 @@ public class StreamAuto extends ArchitecturalOpMode {
     }
 
     @Override
-    protected void build(ArchitectureManager manager) {
-        manager.scheduleStream(Streams.sequence(
+    protected void build() {
+        scheduleStream(Streams.sequence(
                 // Drive forward and intake at the same time, for 2 seconds.
                 Streams.parallel(
                         Streams.run(() -> robot.drive(0.5, 0, 0)),
