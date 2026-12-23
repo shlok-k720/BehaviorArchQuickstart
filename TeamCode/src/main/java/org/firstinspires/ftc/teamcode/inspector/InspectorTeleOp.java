@@ -3,15 +3,21 @@ package org.firstinspires.ftc.teamcode.inspector;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.rmsftc.cmd1.cmd.Commands;
 import com.rmsftc.ftc.ArchitecturalOpMode;
+import com.rmsftc.ftc.inspect.InspectorPage;
+import com.rmsftc.utils.ftc.dashboard.UtilDashboard;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
 /**
  * Live inspector (BehaviorArchitectures v1.4.0), Java.
  *
- * <p>{@link #enableDashboard()} opts in to the FTCUtils UtilDashboard,
- * adds the read-only inspector page, and starts its server: open
- * {@code http://<robot-ip>:20373/inspector} while this OpMode runs.
+ * <p>The dashboard itself is started once at app startup by
+ * {@code DashboardStartup} (ftcutils package, {@code @OnCreateEventLoop});
+ * this OpMode only adds the read-only inspector page to that running
+ * dashboard: open {@code http://<robot-ip>:20373/inspector} while this
+ * OpMode runs. ({@link #enableDashboard()} is the one-call alternative
+ * if you do not use a startup class — it creates and starts its own
+ * dashboard from the OpMode instead.)
  * The page shows live snapshots of the shared cmd1/cmd2 schedulers,
  * actor system, and dataflow runtime, plus every machine/tree/agent
  * built through this OpMode — taking a snapshot never ticks,
@@ -27,8 +33,10 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
  *
  * <p>There is no auth on the dashboard, and wireless rules at
  * competitions are strict — this is a pit/practice helper, and the
- * safe default is off. Pair {@code enableDashboard()} with
- * {@code stopDashboard()} in {@code onStop()} as below.
+ * safe default is off (delete/comment out {@code DashboardStartup}).
+ * Nothing to stop in {@code onStop()}: the startup class owns the
+ * dashboard's lifetime, and the inspector page stays listed between
+ * OpModes, showing the last snapshot until the next run replaces it.
  */
 @TeleOp(name = "Inspector: TeleOp", group = "BehaviorArchitectures")
 public class InspectorTeleOp extends ArchitecturalOpMode {
@@ -58,8 +66,11 @@ public class InspectorTeleOp extends ArchitecturalOpMode {
                 .watchBlackboard("shared", blackboard(), "intakeOn")
                 .watchValue("intakeOn (field)", () -> intakeOn);
 
-        // Serves the inspector page (and the rest of UtilDashboard).
-        enableDashboard();
+        // Add the inspector page to the dashboard DashboardStartup
+        // already started. addPage is safe while it runs, and the
+        // page id ("inspector") replaces any previous run's page, so
+        // it always shows this OpMode's inspector. No start/stop here.
+        UtilDashboard.getInstance().addPage(new InspectorPage(inspector()));
     }
 
     @Override
@@ -73,7 +84,7 @@ public class InspectorTeleOp extends ArchitecturalOpMode {
     @Override
     public void onStop() {
         super.onStop();
-        stopDashboard();
+        // No stopDashboard(): DashboardStartup owns the dashboard.
         robot.stopAll();
     }
 }

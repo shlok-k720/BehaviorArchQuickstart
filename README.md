@@ -19,8 +19,7 @@ behavior:
 
 All of them run through one `ArchitecturalOpMode` (call the
 delegate methods — `tree(...)`, `commands(...)`, `schedule(...)`,
-`enableLogging(...)`, and in BA v1.4.0 `enableDashboard()` for the
-live inspector — directly in `build()`; `ArchitectureManager` and
+`enableLogging(...)` — directly in `build()`; `ArchitectureManager` and
 `build(manager)` are deprecated) with one shared blackboard, which is
 cleared on every reset/init, so board values do not persist across OpModes,
 and they convert into each other: a command can run as a state-machine
@@ -203,11 +202,24 @@ in your OpModes too. This package tours it:
   (`TelemetryLogger`, `MultipleTelemetryLogger`,
   `StringTelemetryLogger`, `SystemTelemetryLogger`, and the FTC one,
   `FtcTelemetryLogger`). `Logger` now only means the log system.
-- **`DashboardTeleOp`** — UtilDashboard: the web page your robot
-  serves (Home / DriverStation / Log Files default pages, gamepad
-  view and browser control, commented Limelight/OpenCV camera pages
-  and Tab/Split page-group examples). Open
-  `http://<robot-ip>:20373/` while it runs.
+- **`DashboardStartup`** — starts UtilDashboard once at app startup,
+  not in an OpMode: a `public static` method marked
+  `@OnCreateEventLoop` (the SDK calls it when the Robot Controller
+  app starts, before any OpMode is picked) runs
+  `UtilDashboard.create()...addDefaultPages().start()`. The dashboard
+  then stays up between OpModes at `http://<robot-ip>:20373/`
+  (Home / DriverStation / Log Files default pages, gamepad view and
+  browser control, commented Limelight/OpenCV camera pages and
+  Tab/Split page-group examples), so you can init/start OpModes from
+  the browser. Keep only one startup class in your own project (the
+  Java/Kotlin twins here guard with `isRunning()`, so the second is a
+  no-op). **No auth** — anyone on the network can open it, browser
+  gamepad control included; pit/practice only, and deleting this
+  class is the off switch (safe default off).
+- **`DashboardTeleOp`** — using the already-running dashboard from an
+  OpMode: `UtilDashboard.getInstance()`, add your own page and config
+  values, publish telemetry/graphs. No create/start/stop in the
+  OpMode — `DashboardStartup` owns the dashboard's lifetime.
 - **`MotorExExample`** — `MotorEx` power/velocity/position modes
   through the shared `Actuator` interface (FTCUtils v0.3.0):
   shareable `MotorConfig` facts (ticks/rev, max velocity) vs each
@@ -275,14 +287,18 @@ in your OpModes too. This package tours it:
 
 ### `org.firstinspires.ftc.teamcode.inspector` — live inspector (BA v1.4.0)
 
-- **`InspectorTeleOp`** — `enableDashboard()` serves the read-only
-  inspector page at `http://<robot-ip>:20373/inspector`: live
-  snapshots of the shared schedulers/actors/dataflow and everything
-  built through the OpMode, watched blackboard keys only
+- **`InspectorTeleOp`** — adds the read-only inspector page to the
+  dashboard `DashboardStartup` already started
+  (`UtilDashboard.getInstance().addPage(new InspectorPage(inspector()))`;
+  same page id replaces the previous run's page, nothing to stop in
+  `onStop()`): `http://<robot-ip>:20373/inspector`, live snapshots of
+  the shared schedulers/actors/dataflow and everything built through
+  the OpMode, watched blackboard keys only
   (`inspector().watchBlackboard(...)` / `watchValue(...)`), non-GET
   API calls refused. Taking a snapshot never ticks or cancels
-  anything. No auth on the dashboard — pit/practice only, safe
-  default off; pair with `stopDashboard()` in `onStop()`.
+  anything. (`enableDashboard()` / `stopDashboard()` remain the
+  one-call alternative if you don't use a startup class.) No auth on
+  the dashboard — pit/practice only, safe default off.
 
 ### `org.firstinspires.ftc.teamcode.kotlin` — Kotlin versions
 
@@ -311,6 +327,9 @@ Not every Java example has a Kotlin twin; the ones that do live under
 - **`kotlin.ftcutils.FtcUtilsKt`** — FTCUtils from Kotlin (`Clock`,
   units, `MathUtils`, `Statistics`, the shared Java config class).
 - **`kotlin.ftcutils.LoggingExampleKt`**,
+  **`kotlin.ftcutils.DashboardStartupKt`** (an `object` with a
+  `@JvmStatic @OnCreateEventLoop` method — the Kotlin twin of
+  `DashboardStartup`; keep only one startup class in your project),
   **`kotlin.ftcutils.DashboardTeleOpKt`**,
   **`kotlin.ftcutils.MotorExExampleKt`**,
   **`kotlin.ftcutils.ServoExExampleKt`**,
@@ -410,11 +429,14 @@ form (used throughout this quickstart) and a Kotlin DSL form.
 
 ## What changed in BA v1.4.0 / FTCUtils v0.4.0
 
-- **Live inspector (BA):** `enableDashboard()` on `ArchitecturalOpMode`
-  serves a read-only `/inspector` UtilDashboard page; typed
-  `inspector().snapshot()` API per module, watched blackboard keys
-  only, non-GET API calls get 405. See `InspectorTeleOp` /
-  `InspectorTeleOpKt`. No auth — pit/practice only.
+- **Live inspector (BA):** a read-only `/inspector` UtilDashboard
+  page (`InspectorPage`, added to the dashboard `DashboardStartup`
+  starts at app startup via `@OnCreateEventLoop` — or one-call
+  `enableDashboard()` on `ArchitecturalOpMode` without a startup
+  class); typed `inspector().snapshot()` API per module, watched
+  blackboard keys only, non-GET API calls get 405. See
+  `DashboardStartup` / `InspectorTeleOp` and their Kotlin twins.
+  No auth — pit/practice only.
 - **SysId + motion profiling (FTCUtils):** quasistatic/dynamic tests
   both directions fit kS/kV/kA (optional kG) with R²/RMSE and
   paste-ready constants, from code or the dashboard `SysIdPage`;

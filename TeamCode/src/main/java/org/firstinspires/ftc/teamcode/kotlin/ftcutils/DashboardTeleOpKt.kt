@@ -9,15 +9,23 @@
 // and Log Files) via addDefaultPages(). Panels drag between/within columns with magnet snap and
 // resize by their edges (persisted per browser) unless locked
 // with .locked(true) on the dashboard or group. The
-// Log Files page lists/downloads the logDirectory. Note the lifecycle
-// below: started and stopped inside this OpMode, so the dashboard is
-// only reachable while this OpMode runs (and config edits reset on
-// the next run). To init/start OpModes from the browser, start it
-// once outside any single OpMode and leave it running. For a standalone Logger
-// page instead: dashboard.addPage(LogSinks.loggerPage(dir)).
-// Check the current FTC game manual / event rules on wireless
-// communication before running a dashboard at a competition —
-// this is a pit/practice helper, and the safe default is off.
+// Log Files page lists/downloads the logDirectory.
+//
+// Lifecycle: this OpMode does NOT start the dashboard.
+// DashboardStartupKt (same package) starts it once at app startup
+// via @OnCreateEventLoop, and it stays up between OpModes — so you
+// can init/start OpModes from the browser, and config edits survive
+// across runs. Here we only use UtilDashboard.getInstance(): add our
+// page, register a config value, publish telemetry/graphs. No
+// create(), no start(), no stop(). (If you delete DashboardStartupKt,
+// getInstance() still returns a dashboard object, but nothing serves
+// it — the page will not load.)
+//
+// Safety: no password/auth on the dashboard, and anyone on the
+// network can open it — including browser gamepad control. Check the
+// current FTC game manual / event rules on wireless communication
+// before running it at a competition. Pit/practice helper; the safe
+// default is off (delete/comment out DashboardStartupKt).
 package org.firstinspires.ftc.teamcode.kotlin.ftcutils
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
@@ -27,9 +35,7 @@ import com.rmsftc.utils.ftc.dashboard.Page
 import com.rmsftc.utils.ftc.dashboard.Request
 import com.rmsftc.utils.ftc.dashboard.Response
 import com.rmsftc.utils.ftc.dashboard.UtilDashboard
-import com.rmsftc.utils.ftc.telemetry.LogSinks
 import com.rmsftc.utils.logger.Logger
-import java.io.File
 
 @TeleOp(name = "Dashboard TeleOp (Kotlin)", group = "Examples")
 class DashboardTeleOpKt : LinearOpMode() {
@@ -43,41 +49,26 @@ class DashboardTeleOpKt : LinearOpMode() {
     @Volatile var batteryVolts = 0.0
 
     override fun runOpMode() {
-        // The Logcat panel streams the real Android logcat (all
-        // tags); Logger events appear there because this sink
-        // prints them to logcat (and in the session file the Log
-        // Files page can download).
-        Logger.attachLogger(LogSinks.logcat())
+        // The dashboard DashboardStartupKt started at app startup.
+        // getInstance() reaches that same dashboard from any class.
+        val dashboard = UtilDashboard.getInstance()
 
-        val dashboard = UtilDashboard.create()
-            .title("Chimera")
-            .subtitle("Team 20373 — BIOBUZZ")
-            // Home, DriverStation (panel grid, drag to
-            // rearrange), and Log Files (downloads from this
-            // directory).
-            .logDirectory(File("/sdcard/FIRST/logs"))
-            .addDefaultPages()
-            // Your own pages sit next to the defaults.
-            .addPage(BatteryPageKt(this))
-            // Page groups combine panels on one page with a
-            // layout: Sequential (stack), Panel (grid with
-            // spans), Grid (uniform), Tab, Split (divider),
-            // Accordion (collapsible). For example:
-            // .addPage(TabPageGroup("tuning", "Tuning",
-            //         TelemetryPage(), GraphPage())
-            //         .activeTab("graph"))
-            // .addPage(SplitPageGroup("watch", "Watch",
-            //         TelemetryPage(), GraphPage())
-            //         .ratio(0.4))
-            // Lock every group's layout: .locked(true)
-            .start()
+        // Add this OpMode's own page next to the defaults. addPage is
+        // safe while the dashboard is running, and adding a page with
+        // the same id ("battery") replaces the old one — so re-running
+        // this OpMode swaps in a page wired to the new instance
+        // instead of stacking duplicates. The page stays listed after
+        // the OpMode stops, showing the last cached value.
+        dashboard.addPage(BatteryPageKt(this))
         telemetry.addData("Dashboard", dashboard.url())
         telemetry.update()
 
         // Editable in the Config panel while the OpMode runs (edits are
-        // in memory only — copy tuned values back into code). The
-        // annotation alternative needs real Java fields: a companion
-        // object property needs @JvmField, e.g.
+        // in memory only — copy tuned values back into code).
+        // Re-registering the same group + name replaces the old entry,
+        // so this is safe on every run. The annotation alternative
+        // needs real Java fields: a companion object property needs
+        // @JvmField, e.g.
         //   companion object {
         //       @JvmField @DashboardConfig(group = "Shooter", min = 0.0, max = 6000.0)
         //       @Volatile var targetRpm = 3200.0
@@ -86,27 +77,26 @@ class DashboardTeleOpKt : LinearOpMode() {
         dashboard.config().registerDouble("Shooter", "targetRpm",
             { targetRpm }, { value -> targetRpm = value }, 0.0, 6000.0)
 
-        try {
-            waitForStart()
-            while (opModeIsActive()) {
-                val voltage = hardwareMap.voltageSensor.iterator().next().voltage
-                batteryVolts = voltage
+        waitForStart()
+        while (opModeIsActive()) {
+            val voltage = hardwareMap.voltageSensor.iterator().next().voltage
+            batteryVolts = voltage
 
-                // Telemetry + Graph panels. update() publishes the
-                // batch, same as FTC telemetry.
-                dashboard.telemetry().addData("Battery", voltage)
-                dashboard.telemetry().update()
-                dashboard.graphs().add("batteryVolts", voltage)
+            // Telemetry + Graph panels. update() publishes the
+            // batch, same as FTC telemetry.
+            dashboard.telemetry().addData("Battery", voltage)
+            dashboard.telemetry().update()
+            dashboard.graphs().add("batteryVolts", voltage)
 
-                // Logcat panel (throttled so it does not flood).
-                Logger.infoEvery("battery", 1000, "Battery", "$voltage V")
+            // Logcat panel (throttled so it does not flood).
+            // DashboardStartupKt attached the logcat sink at startup.
+            Logger.infoEvery("battery", 1000, "Battery", "$voltage V")
 
-                telemetry.addData("Battery", voltage)
-                telemetry.update()
-            }
-        } finally {
-            dashboard.stop()
+            telemetry.addData("Battery", voltage)
+            telemetry.update()
         }
+        // No dashboard.stop() here: DashboardStartupKt owns the
+        // dashboard's lifetime, and it stays up for the next OpMode.
     }
 
     /**
