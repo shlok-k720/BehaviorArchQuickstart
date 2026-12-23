@@ -41,10 +41,10 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
    }
 
    dependencies {
+       // One line: BA's ftc artifact re-exports all of FTCUtils'
+       // runtime modules, so no separate FTCUtils line is needed
+       // even though the examples import FTCUtils directly.
        implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0'
-       // The examples import FTCUtils directly, so it is declared
-       // directly too, not just pulled in transitively.
-       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.4.0'
        // Optional companion (automated leaving/parking; not used by
        // these examples): FtcAutoPark
        // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2'
@@ -164,11 +164,11 @@ docs site.
 ### `org.firstinspires.ftc.teamcode.ftcutils` — FTCUtils features
 
 BehaviorArchitectures builds on [FTCUtils](https://github.com/shlok-k720/FTCUtils),
-and this project declares it directly in `TeamCode/build.gradle`
-(`com.github.shlok-k720.FTCUtils:ftc:v0.4.0`) because the examples import
-it — so every FTCUtils feature is available in your OpModes too (the
-`ftc` artifact exports `core`, `logger`, `telemetry`, `health`, and
-`power`). This package tours it:
+and its `ftc` artifact re-exports every FTCUtils runtime module
+(`core`, `logger`, `telemetry`, `health`, `power`, and FTCUtils'
+`ftc`) — so this project needs no separate FTCUtils dependency line
+in `TeamCode/build.gradle`, and every FTCUtils feature is available
+in your OpModes too. This package tours it:
 
 - **`FtcUtilsTour`** — one runnable OpMode printing the results of the
   pure-JVM examples below.
@@ -333,11 +333,15 @@ freely — write each OpMode in whichever language you prefer.
 
 ## Using BehaviorArchitectures in your own project
 
-Add the JitPack repository and the `ftc` artifact (it exports the
-`behaviorTrees`, `cmd1`, `cmd2`, `dataflow`, `actors`, `goap`, and `fsm`
-modules). If your own code imports [FTCUtils](https://github.com/shlok-k720/FTCUtils)
-directly — as this quickstart's examples do — declare it directly too,
-instead of relying on it arriving transitively:
+Add the JitPack repository and the `ftc` artifact. That one line is
+enough: it exports the `behaviorTrees`, `cmd1`, `cmd2`, `dataflow`,
+`actors`, `goap`, and `fsm` modules, and it re-exports all of
+[FTCUtils](https://github.com/shlok-k720/FTCUtils)' runtime modules
+(`core`, `logger`, `telemetry`, `health`, `power`, and FTCUtils'
+`ftc`), so code that imports FTCUtils directly — as this
+quickstart's examples do — needs no separate FTCUtils line. (The one
+exception is FTCUtils `test-utils`: add it yourself as
+`testImplementation` if you want it.)
 
 ```groovy
 // build.gradle (TeamCode)
@@ -348,7 +352,6 @@ repositories {
 
 dependencies {
     implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0'
-    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.4.0'
     // Optional companion (automated leaving/parking; not used by
     // these examples): FtcAutoPark
     // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2'
@@ -367,7 +370,6 @@ repositories {
 
 dependencies {
     implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0")
-    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.4.0")
     // Optional companion (automated leaving/parking; not used by
     // these examples): FtcAutoPark
     // implementation("com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2")

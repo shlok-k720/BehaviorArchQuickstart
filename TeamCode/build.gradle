@@ -40,18 +40,15 @@ dependencies {
 
     // BehaviorArchitectures: behavior trees, commands (cmd1), streams
     // (cmd2), state machines, dataflow, actors, and GOAP for FTC, plus
-    // the FTC integration module (ArchitecturalOpMode). The ftc artifact
-    // exports behaviorTrees, cmd1, cmd2, fsm, dataflow, actors, goap,
-    // and FTCUtils.
+    // the FTC integration module (ArchitecturalOpMode). This one line
+    // is enough: the ftc artifact exports behaviorTrees, cmd1, cmd2,
+    // fsm, dataflow, actors, and goap, and it re-exports all of
+    // FTCUtils' runtime modules (core, logger, telemetry, health,
+    // power, and FTCUtils' ftc), so the examples' direct FTCUtils
+    // imports (Clock, Logger, SysId/profiling, pose estimation,
+    // health, power + caching, ballistics, ...) need no separate
+    // FTCUtils dependency line.
     implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0'
-
-    // FTCUtils: the examples import it directly (Clock, Logger, config,
-    // math, telemetry, SysId/profiling, pose estimation, health, power
-    // + caching, ballistics, ...), so declare it directly instead of
-    // relying on it arriving transitively through BehaviorArchitectures.
-    // The ftc artifact exports core, logger, telemetry, health, and
-    // power, so those need no separate lines.
-    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.4.0'
 
     // FtcAutoPark (automated leaving/parking) is a separate companion
     // library; this quickstart does not use it. If your robot does, the
