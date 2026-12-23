@@ -48,7 +48,7 @@ dependencies {
     // imports (Clock, Logger, SysId/profiling, pose estimation,
     // health, power + caching, ballistics, ...) need no separate
     // FTCUtils dependency line.
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.1'
 
     // FtcAutoPark (automated leaving/parking) is a separate companion
     // library; this quickstart does not use it. If your robot does, the

@@ -43,7 +43,7 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
        // One line: BA's ftc artifact re-exports all of FTCUtils'
        // runtime modules, so no separate FTCUtils line is needed
        // even though the examples import FTCUtils directly.
-       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0'
+       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.1'
        // Optional companion (automated leaving/parking; not used by
        // these examples): FtcAutoPark
        // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2'
@@ -370,7 +370,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.1'
     // Optional companion (automated leaving/parking; not used by
     // these examples): FtcAutoPark
     // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2'
@@ -388,7 +388,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0")
+    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.1")
     // Optional companion (automated leaving/parking; not used by
     // these examples): FtcAutoPark
     // implementation("com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2")
