@@ -17,9 +17,10 @@ behavior:
 - **Actors** — parts of the robot that talk by sending messages.
 - **GOAP** — autos that plan their own steps and replan when things change.
 
-All of them run through one `ArchitecturalOpMode` (BA v1.3.1: call the
+All of them run through one `ArchitecturalOpMode` (call the
 delegate methods — `tree(...)`, `commands(...)`, `schedule(...)`,
-`enableLogging(...)` — directly in `build()`; `ArchitectureManager` and
+`enableLogging(...)`, and in BA v1.4.0 `enableDashboard()` for the
+live inspector — directly in `build()`; `ArchitectureManager` and
 `build(manager)` are deprecated) with one shared blackboard, which is
 cleared on every reset/init, so board values do not persist across OpModes,
 and they convert into each other: a command can run as a state-machine
@@ -40,13 +41,13 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
    }
 
    dependencies {
-       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.1'
+       implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0'
        // The examples import FTCUtils directly, so it is declared
        // directly too, not just pulled in transitively.
-       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.1'
+       implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.4.0'
        // Optional companion (automated leaving/parking; not used by
        // these examples): FtcAutoPark
-       // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.1'
+       // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2'
        // FTCUtils' geometry classes extend Pedro types (compileOnly
        // there), so projects using them declare Pedro themselves.
        implementation 'com.pedropathing:core:3.0.2'
@@ -164,9 +165,10 @@ docs site.
 
 BehaviorArchitectures builds on [FTCUtils](https://github.com/shlok-k720/FTCUtils),
 and this project declares it directly in `TeamCode/build.gradle`
-(`com.github.shlok-k720.FTCUtils:ftc:v0.3.1`) because the examples import
-it — so every FTCUtils feature is available in your OpModes too. This
-package tours it:
+(`com.github.shlok-k720.FTCUtils:ftc:v0.4.0`) because the examples import
+it — so every FTCUtils feature is available in your OpModes too (the
+`ftc` artifact exports `core`, `logger`, `telemetry`, `health`, and
+`power`). This package tours it:
 
 - **`FtcUtilsTour`** — one runnable OpMode printing the results of the
   pure-JVM examples below.
@@ -230,6 +232,57 @@ package tours it:
   tick interval, about 5 ms, not your loop time).
 - **`MenuAuto`** — pre-match `Prompter`/`GamepadMenu` selection
   (alliance, start position) persisted with `Storage`.
+- **`SysIdProfileExample`** (v0.4.0) — measured feedforward instead of
+  guessed: quasistatic/dynamic SysId tests both directions fit
+  kS/kV/kA (power units, R²/RMSE, paste-ready constants; also drivable
+  from the dashboard `SysIdPage`), applied straight to a jerk-limited
+  S-curve `ProfiledActuatorController`. Safety limits are mandatory:
+  position bounds required unless explicitly waived for free-spinning
+  mechanisms, plus power/voltage caps, timeouts, and watchdog aborts.
+- **`PoseEstimatorExample`** (v0.4.0) — Pinpoint odometry every loop +
+  AprilTag/Limelight fixes whenever a tag is seen = a fused pose that
+  stops drifting. Delayed fixes apply at capture time (stamp fixes
+  when the frame was captured), the gate rejects outliers, corrections
+  are clamped, `setEnabled(false)` falls back to pure odometry, and
+  `FusedLocalizer` wraps any Pedro `Localizer` so the follower drives
+  on the fused pose. One shared frame: Pedro inches from the corner,
+  heading radians CCW from +x — convert center-origin tag poses first.
+- **`HealthExample`** (v0.4.0, `:health`) — preflight checks at init,
+  a fault registry, and loop/stall/stale/battery monitors through one
+  `HealthSystem` (dashboard: `HealthPage`). Health detects; power
+  acts. Wire once per process — duplicate check/monitor names throw.
+- **`PowerExample`** (v0.4.0, `:power`) — brownout derating,
+  current-budget priority shedding, a loop profiler, a hardware
+  scheduler, and Photon-style caching: queue writes all loop, flush
+  once (latest wins, unchanged within tolerance never reaches the
+  bus, parallel across hubs), with `LynxBulkCache.install(...)` for
+  manual bulk reads. **Tune the defaults on your robot** — 11.5/10.5 V
+  and 18 A are starting points, not recommendations.
+  `parallelize(servos)` must be off with a REV Servo Hub / Servo
+  Power Module, and acknowledgement-skipping Lynx writes are
+  deliberately not borrowed from PhotonCore.
+- **`BallisticsShadowExample`** (v0.4.0) — projectile solver with
+  moving-robot lead and typed infeasibility (it says *why* no shot
+  exists), run in shadow mode first: `ShadowShooter`
+  compares/logs/passes through and deliberately cannot drive
+  hardware, so your existing shot code keeps driving while you
+  collect evidence.
+- **`VariablesPersistenceExample`** (v0.4.0) — named `Var`s persist
+  through a `VarStorage` (file on the robot, in-memory in ftcsim —
+  the swap is the whole robot/sim difference), every set records
+  provenance (who/when/old/new/source), and a match lock blocks all
+  sets during a match.
+
+### `org.firstinspires.ftc.teamcode.inspector` — live inspector (BA v1.4.0)
+
+- **`InspectorTeleOp`** — `enableDashboard()` serves the read-only
+  inspector page at `http://<robot-ip>:20373/inspector`: live
+  snapshots of the shared schedulers/actors/dataflow and everything
+  built through the OpMode, watched blackboard keys only
+  (`inspector().watchBlackboard(...)` / `watchValue(...)`), non-GET
+  API calls refused. Taking a snapshot never ticks or cancels
+  anything. No auth on the dashboard — pit/practice only, safe
+  default off; pair with `stopDashboard()` in `onStop()`.
 
 ### `org.firstinspires.ftc.teamcode.kotlin` — Kotlin versions
 
@@ -262,9 +315,18 @@ Not every Java example has a Kotlin twin; the ones that do live under
   **`kotlin.ftcutils.MotorExExampleKt`**,
   **`kotlin.ftcutils.ServoExExampleKt`**,
   **`kotlin.ftcutils.UnitsExampleKt`**,
-  **`kotlin.ftcutils.SwerveExampleKt`**, and
-  **`kotlin.ftcutils.DaemonsExampleKt`** — Kotlin twins of the
-  FTCUtils examples above.
+  **`kotlin.ftcutils.SwerveExampleKt`**,
+  **`kotlin.ftcutils.DaemonsExampleKt`**,
+  **`kotlin.ftcutils.SysIdProfileExampleKt`**,
+  **`kotlin.ftcutils.PoseEstimatorExampleKt`**,
+  **`kotlin.ftcutils.HealthExampleKt`**,
+  **`kotlin.ftcutils.PowerExampleKt`**,
+  **`kotlin.ftcutils.BallisticsShadowExampleKt`**,
+  **`kotlin.ftcutils.VariablesPersistenceExampleKt`**, and
+  **`kotlin.inspector.InspectorTeleOpKt`** — Kotlin twins of the
+  FTCUtils/inspector examples above, using the Kotlin DSLs
+  (`sysIdConfig { ... }`, `kalmanPoseEstimator { ... }`,
+  `healthSystem { ... }`, `powerSystem { ... }`, `shadowShooter { ... }`).
 
 Java and Kotlin examples share the same `Robot` class and can be mixed
 freely — write each OpMode in whichever language you prefer.
@@ -285,11 +347,11 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.1'
-    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.3.1'
+    implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0'
+    implementation 'com.github.shlok-k720.FTCUtils:ftc:v0.4.0'
     // Optional companion (automated leaving/parking; not used by
     // these examples): FtcAutoPark
-    // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.1'
+    // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2'
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation 'com.pedropathing:core:3.0.2'
@@ -304,11 +366,11 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.3.1")
-    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.3.1")
+    implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.0")
+    implementation("com.github.shlok-k720.FTCUtils:ftc:v0.4.0")
     // Optional companion (automated leaving/parking; not used by
     // these examples): FtcAutoPark
-    // implementation("com.github.shlok-k720.FtcAutoPark:ftc:v0.3.1")
+    // implementation("com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2")
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation("com.pedropathing:core:3.0.2")
@@ -343,6 +405,45 @@ public class MyAuto extends ArchitecturalOpMode {
 
 Java and Kotlin are both fully supported: every builder has a Java-facing
 form (used throughout this quickstart) and a Kotlin DSL form.
+
+## What changed in BA v1.4.0 / FTCUtils v0.4.0
+
+- **Live inspector (BA):** `enableDashboard()` on `ArchitecturalOpMode`
+  serves a read-only `/inspector` UtilDashboard page; typed
+  `inspector().snapshot()` API per module, watched blackboard keys
+  only, non-GET API calls get 405. See `InspectorTeleOp` /
+  `InspectorTeleOpKt`. No auth — pit/practice only.
+- **SysId + motion profiling (FTCUtils):** quasistatic/dynamic tests
+  both directions fit kS/kV/kA (optional kG) with R²/RMSE and
+  paste-ready constants, from code or the dashboard `SysIdPage`;
+  trapezoid + jerk-limited S-curve profiles with unit-typed
+  constraints, tracked by `ProfiledPositionController` /
+  `ProfiledActuatorController` with the SysId feedforward. Safety
+  limits are mandatory (see `SysIdProfileExample`).
+- **Pose estimator (FTCUtils):** `KalmanPoseEstimator` fuses Pinpoint
+  odometry with delayed vision fixes applied at capture time; gate,
+  correction clamp, stats, pure-odometry fallback, hard resets.
+  `FusedLocalizer` wraps any Pedro `Localizer`. See
+  `PoseEstimatorExample`.
+- **`:health` and `:power` modules (FTCUtils,** exported by `:ftc`**):**
+  preflight/faults/monitors, and brownout derating/current-budget
+  shedding/loop profiler/hardware scheduler, each with a Kotlin DSL
+  and dashboard pages. Power defaults (11.5/10.5 V, 18 A) need
+  on-robot tuning. Photon-style caching lives in `power.caching`
+  (write coalescing + bulk-read snapshots, `LynxBulkCache` in `:ftc`);
+  acknowledgement-skipping Lynx writes are deliberately not borrowed.
+  See `HealthExample` / `PowerExample`.
+- **Ballistics (FTCUtils core):** projectile solver with lead and
+  typed infeasibility, plus `ShadowShooter` — compares/logs/passes
+  through and cannot drive hardware. Shadow-mode first; see
+  `BallisticsShadowExample`.
+- **Variables (FTCUtils):** persistence through `VarStorage` (file on
+  the robot, in-memory for ftcsim, one-line swap), provenance history
+  for every set, and a match lock that blocks all sets during a
+  match. See `VariablesPersistenceExample`.
+- **FtcAutoPark v0.3.2** (companion library, not a dependency of this
+  quickstart): FTCUtils `:logger` pin bump only, no API changes. The
+  current pin is shown commented-out in the install snippets above.
 
 ## What changed in BA v1.3.1 / FTCUtils v0.3.1
 
