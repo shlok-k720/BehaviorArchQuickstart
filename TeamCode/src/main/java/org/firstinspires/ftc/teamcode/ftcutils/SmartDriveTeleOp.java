@@ -11,6 +11,8 @@ import com.rmsftc.utils.control.LimiterConfig;
 import com.rmsftc.utils.ftc.hardware.SmartMotor;
 import com.rmsftc.utils.ftc.hardware.drivetrain.MecanumDrive;
 
+import java.util.Arrays;
+
 /**
  * FTCUtils hardware showcase: {@link SmartMotor} (rate-limited motors)
  * and {@link MecanumDrive} (mecanum mixing + field-centric), driven with
@@ -54,7 +56,7 @@ public class SmartDriveTeleOp extends LinearOpMode {
             }
             drive.update(timer.dtSeconds());
 
-            telemetry.addData("Wheel powers", java.util.Arrays.toString(drive.getWheelPowers()));
+            telemetry.addData("Wheel powers", Arrays.toString(drive.getWheelPowers()));
             telemetry.update();
         }
         drive.stop();

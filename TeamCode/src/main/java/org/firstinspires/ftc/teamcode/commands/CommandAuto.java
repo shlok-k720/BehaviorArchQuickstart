@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.commands;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.rmsftc.cmd1.cmd.Commands;
+import com.rmsftc.cmd1.scheduler.QueueScheduler;
+import com.rmsftc.cmd1.scheduler.Scheduler;
 import com.rmsftc.ftc.ArchitecturalOpMode;
 import com.rmsftc.ftc.CommandsBuilder;
 
@@ -41,7 +43,7 @@ public class CommandAuto extends ArchitecturalOpMode {
     protected void build() {
         // Strictly sequential auto? You can swap the shared scheduler
         // before scheduling anything:
-        //   Scheduler.setInstance(new com.rmsftc.cmd1.scheduler.QueueScheduler());
+        //   Scheduler.setInstance(new QueueScheduler());
         // scheduler() then returns that QueueScheduler (it is typed as
         // the Scheduler interface). It runs one command at a time, with
         // no triggers/defaults — and the swap persists, so restore a

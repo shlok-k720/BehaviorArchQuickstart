@@ -10,6 +10,7 @@ import com.rmsftc.utils.logger.CsvValueLogSystem
 import com.rmsftc.utils.logger.FileLogSystem
 import com.rmsftc.utils.logger.LogFileOptions
 import com.rmsftc.utils.logger.LogLevel
+import com.rmsftc.utils.logger.LogSystem
 import com.rmsftc.utils.logger.LogType
 import com.rmsftc.utils.logger.Logger
 import org.firstinspires.ftc.teamcode.robot.Robot
@@ -72,8 +73,8 @@ class LoggingExampleKt : ArchitecturalOpMode() {
     private val robot = Robot()
     // Sinks/state set up in build(), read in onLoop(), closed in onStop().
     private val eventCount = AtomicInteger()
-    private lateinit var countingSink: com.rmsftc.utils.logger.LogSystem
-    private lateinit var telemetrySink: com.rmsftc.utils.logger.LogSystem
+    private lateinit var countingSink: LogSystem
+    private lateinit var telemetrySink: LogSystem
     private var fileLog: FileLogSystem? = null
     private var valueLog: CsvValueLogSystem? = null
 
@@ -84,7 +85,7 @@ class LoggingExampleKt : ArchitecturalOpMode() {
     override fun build() {
 
         // Core bus with a counting sink (a LogSystem is just a lambda).
-        countingSink = com.rmsftc.utils.logger.LogSystem { _, _, _ ->
+        countingSink = LogSystem { _, _, _ ->
             eventCount.incrementAndGet()
         }
         Logger.attachLogger(countingSink)

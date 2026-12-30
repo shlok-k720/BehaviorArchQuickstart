@@ -20,6 +20,7 @@ import com.rmsftc.utils.telemetry.MultipleTelemetryLogger;
 import com.rmsftc.utils.telemetry.StringTelemetryLogger;
 import com.rmsftc.utils.telemetry.Strings;
 import com.rmsftc.utils.telemetry.SystemTelemetryLogger;
+import com.rmsftc.utils.telemetry.TelemetryLogger;
 import com.rmsftc.utils.telemetry.html.Html;
 import com.rmsftc.utils.telemetry.html.HtmlTelemetryLogger;
 import com.rmsftc.utils.ftc.telemetry.FtcTelemetryLogger;
@@ -205,7 +206,7 @@ public class LoggingExample extends ArchitecturalOpMode {
 
         // --- 3: telemetry-module loggers ---
         collected = new StringTelemetryLogger();
-        com.rmsftc.utils.telemetry.TelemetryLogger fanOut =
+        TelemetryLogger fanOut =
                 MultipleTelemetryLogger.of(new SystemTelemetryLogger(), collected);
         fanOut.log("hello from MultipleTelemetryLogger");
         fanOut.log(Strings.rowOfDashes());

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.kotlin.ftcutils
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.rmsftc.utils.control.MotorConfig
+import com.rmsftc.utils.ftc.hardware.Actuator
 import com.rmsftc.utils.ftc.hardware.Direction
 import com.rmsftc.utils.ftc.hardware.drivetrain.SwerveDrive
 import com.rmsftc.utils.ftc.hardware.drivetrain.SwerveModule
@@ -11,7 +12,7 @@ import kotlin.math.PI
 
 /**
  * Swerve drive from Kotlin (FTCUtils v0.3.0): four modules, each a
- * drive + steer [com.rmsftc.utils.ftc.hardware.Actuator] (both
+ * drive + steer [Actuator] (both
  * MotorEx here, steer in position mode). Hardware names:
  * `flDrive`/`flSteer`, `fr…`, `bl…`, `br…`. Calibrate
  * steer-units-per-radian and angle offsets on your robot.

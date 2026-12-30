@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.Servo
 import com.rmsftc.utils.control.LimiterConfig
 import com.rmsftc.utils.ftc.hardware.Actuator
 import com.rmsftc.utils.ftc.hardware.Direction
+import com.rmsftc.utils.ftc.hardware.ServoEx
 import com.rmsftc.utils.ftc.hardware.toServoEx
 import com.rmsftc.utils.math.units.basic.PositionUnit
 import com.rmsftc.utils.math.units.basic.VelocityUnit
@@ -28,7 +29,7 @@ class ServoExExampleKt(hardwareMap: HardwareMap) {
         claw.setAngleRange(0.0, 270.0) // so degrees mean degrees
         claw.setDirection(Direction.FORWARD)
         // Replace the stand-in supplier with your encoder's position.
-        (intake as com.rmsftc.utils.ftc.hardware.ServoEx)
+        (intake as ServoEx)
             .setPositionSensor({ 0.0 }, PositionUnit.ticks(560.0))
         intake.positionController.p.set(0.01)
     }
