@@ -44,9 +44,9 @@ the official FIRST Tech Challenge SDK quickstart for the BIOBUZZ
        // runtime modules, so no separate FTCUtils line is needed
        // even though the examples import FTCUtils directly.
        implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.1'
-       // Optional companion (automated leaving/parking; not used by
-       // these examples): FtcAutoPark
-       // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2'
+       // FtcAutoPark: automated leaving/parking and target/intake
+       // routing (the autopark examples below)
+       implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2'
        // FTCUtils' geometry classes extend Pedro types (compileOnly
        // there), so projects using them declare Pedro themselves.
        implementation 'com.pedropathing:core:3.0.2'
@@ -285,6 +285,51 @@ in your OpModes too. This package tours it:
   provenance (who/when/old/new/source), and a match lock blocks all
   sets during a match.
 
+### `org.firstinspires.ftc.teamcode.autopark` — FtcAutoPark (v0.3.2)
+
+[FtcAutoPark](https://github.com/shlok-k720/FtcAutoPark) plans
+body-clear routes for parking, leaving the walls, following targets,
+and intaking balls from camera detections. It builds Pedro `Path`s;
+driving them is still your Follower's job. Coordinates are field
+inches from one corner, headings radians. Every public type and
+method of the v0.3.2 API is exercised in these examples, in Java and
+in Kotlin twins under `kotlin/autopark` — the only exceptions are
+`PathfinderSupport` and `FieldClamp` (package-private core helpers
+you cannot call from TeamCode) and `FinalVar` from Kotlin (it is
+`internal` there; the Java example uses it).
+
+- **`AutoParkTour`** — one runnable OpMode printing every example
+  below on telemetry (planning runs once at init; nothing drives).
+- **`ParkExample`** — the core park planners behind the
+  `ParkAlgorithm` interface: `AStarParkAlgorithm` (grid search) and
+  `DijkstraParkAlgorithm` (visibility graph), default and explicit
+  clearance, plus the lower-level `findPath` with a JTS forbidden
+  space. A result under 2 waypoints means no body-clear route.
+- **`LeaveExample`** — `LeaveZoneAlgorithm` against a
+  `FieldPerimeter` (BIOBUZZ preset, custom buffer, custom field):
+  leave route, leave target, distance to nearest wall, and the
+  touching-a-wall check.
+- **`FollowExample`** — route through targets with
+  `TargetRoutePlanner` (A* legs by default, or your own park
+  algorithm) and `WeaverRoutePlanner` (smooth curve, Bézier control
+  points), reading `FollowResult` visited/unvisited targets; then
+  `IntakeBallPath` from `BallDetection`s + a measured `CameraMount`,
+  with every `Tunables` field set explicitly — calibrate
+  `areaDistanceScale` and `intakeOffsetInches` on your robot.
+- **`FieldConfigExample`** — the types underneath: `Waypoint`,
+  set-once `RobotConfig`/`FinalVar`, `Obstacle`
+  rect/circle/polygon/JTS-wrap, `ParkZone` targets (throws when
+  already in the zone), `PathResult`/`SimplePathResult`, the whole
+  `BiobuzzField` preset (zones, midline, autonomous vs teleop
+  obstacle sets), and opting in to `AutoParkLogType` logging.
+- **`PedroFacadeExample`** — the Pedro facade: `AutoPark` (full
+  constructor and `biobuzz(...)` preset, public fields) with every
+  park/zone-park/leave/route/intake overload, `BiobuzzPark`
+  one-call statics, the `ParkPaths`/`FollowPedroPath`/
+  `IntakeBallPedroPath` converters (including a constant-heading
+  `Interpolator`), `PoseConversions`, and `NoRouteException` — the
+  "nothing to drive, already there" signal to catch.
+
 ### `org.firstinspires.ftc.teamcode.inspector` — live inspector (BA v1.4.0)
 
 - **`InspectorTeleOp`** — adds the read-only inspector page to the
@@ -342,7 +387,10 @@ Not every Java example has a Kotlin twin; the ones that do live under
   **`kotlin.ftcutils.PowerExampleKt`**,
   **`kotlin.ftcutils.BallisticsShadowExampleKt`**,
   **`kotlin.ftcutils.VariablesPersistenceExampleKt`**, and
-  **`kotlin.inspector.InspectorTeleOpKt`** — Kotlin twins of the
+  **`kotlin.inspector.InspectorTeleOpKt`**, and
+  **`kotlin.autopark.*Kt`** (`ParkExampleKt`, `LeaveExampleKt`,
+  `FollowExampleKt`, `FieldConfigExampleKt`,
+  `PedroFacadeExampleKt`, `AutoParkTourKt`) — Kotlin twins of the
   FTCUtils/inspector examples above, using the Kotlin DSLs
   (`sysIdConfig { ... }`, `kalmanPoseEstimator { ... }`,
   `healthSystem { ... }`, `powerSystem { ... }`, `shadowShooter { ... }`).
@@ -371,9 +419,9 @@ repositories {
 
 dependencies {
     implementation 'com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.1'
-    // Optional companion (automated leaving/parking; not used by
-    // these examples): FtcAutoPark
-    // implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2'
+    // FtcAutoPark: automated leaving/parking and target/intake
+    // routing (the autopark examples below)
+    implementation 'com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2'
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation 'com.pedropathing:core:3.0.2'
@@ -389,9 +437,9 @@ repositories {
 
 dependencies {
     implementation("com.github.shlok-k720.BehaviorArchitectures:ftc:v1.4.1")
-    // Optional companion (automated leaving/parking; not used by
-    // these examples): FtcAutoPark
-    // implementation("com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2")
+    // FtcAutoPark: automated leaving/parking and target/intake
+    // routing (the autopark examples below)
+    implementation("com.github.shlok-k720.FtcAutoPark:ftc:v0.3.2")
     // Needed if you use FTCUtils' geometry classes (they extend Pedro
     // types; Pedro is compileOnly in FTCUtils).
     implementation("com.pedropathing:core:3.0.2")
@@ -465,9 +513,10 @@ form (used throughout this quickstart) and a Kotlin DSL form.
   the robot, in-memory for ftcsim, one-line swap), provenance history
   for every set, and a match lock that blocks all sets during a
   match. See `VariablesPersistenceExample`.
-- **FtcAutoPark v0.3.2** (companion library, not a dependency of this
-  quickstart): FTCUtils `:logger` pin bump only, no API changes. The
-  current pin is shown commented-out in the install snippets above.
+- **FtcAutoPark v0.3.2** (companion library): FTCUtils `:logger` pin
+  bump only, no API changes. It is now a real dependency of this
+  quickstart, with examples covering its whole public API — see the
+  `autopark` package below.
 
 ## What changed in BA v1.3.1 / FTCUtils v0.3.1
 
@@ -495,9 +544,8 @@ form (used throughout this quickstart) and a Kotlin DSL form.
   `ArchitectureManager(clock, isOpModeActive)`'s second argument) is
   deleted — install a custom `SchedulerImpl`/`QueueScheduler` via
   `Scheduler.setInstance(...)` instead.
-- **FtcAutoPark v0.3.1** (companion library, not a dependency of this
-  quickstart): FTCUtils `:logger` pin bump only, no API changes. The
-  current pin is shown commented-out in the install snippets above.
+- **FtcAutoPark v0.3.1** (companion library): FTCUtils `:logger` pin
+  bump only, no API changes.
 
 ## What changed in BA v1.3.0 / FTCUtils v0.3.0
 
